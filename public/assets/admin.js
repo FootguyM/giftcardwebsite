@@ -1,9 +1,10 @@
-import { t, apply, initLangSwitch, api, errText, money, fmtDate, esc, copyText } from './i18n.js';
+import { t, apply, initLangSwitch, api, errText, money, cents, fmtDate, esc, copyText } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 let key = '';
 let codes = [];
 let reds = [];
+let wallets = [];
 let lastNew = [];
 
 // ---- Schlüssel: aus dem Admin-Link (#key=...) oder aus der Sitzung ----
@@ -38,9 +39,14 @@ async function login(k) {
 }
 
 async function loadAll() {
-  const [c, r] = await Promise.all([api('/api/admin/codes', { key }), api('/api/admin/redemptions', { key })]);
+  const [c, r, w] = await Promise.all([
+    api('/api/admin/codes', { key }),
+    api('/api/admin/redemptions', { key }),
+    api('/api/admin/wallets', { key }),
+  ]);
   codes = c.codes;
   reds = r.redemptions;
+  wallets = w.wallets;
   render();
 }
 
@@ -49,6 +55,7 @@ function render() {
   renderStats();
   renderReds();
   renderCodes();
+  renderWallets();
   if (lastNew.length) $('#newCount').textContent = t('admin.newCodes', { n: lastNew.length });
 }
 
@@ -56,14 +63,20 @@ function renderStats() {
   const now = Date.now();
   const pending = reds.filter((r) => r.status === 'pending');
   const overdue = pending.filter((r) => r.dueAt < now).length;
-  $('#stats').textContent = t('admin.stats', { pending: pending.length, overdue, done: reds.length - pending.length });
+  const open = wallets.reduce((a, w) => a + w.balance, 0);
+  $('#stats').textContent = t('admin.stats', {
+    pending: pending.length,
+    overdue,
+    done: reds.filter((r) => r.status === 'delivered').length,
+    balance: cents(open),
+  });
 }
 
 function renderReds() {
   const now = Date.now();
   const sorted = [...reds].sort((a, b) => {
-    if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
-    return a.status === 'pending' ? a.dueAt - b.dueAt : (b.delivery?.deliveredAt || 0) - (a.delivery?.deliveredAt || 0);
+    if (a.status !== b.status) return a.status === 'pending' ? -1 : b.status === 'pending' ? 1 : 0;
+    return a.status === 'pending' ? a.dueAt - b.dueAt : b.createdAt - a.createdAt;
   });
   if (!sorted.length) {
     $('#reds').innerHTML = `<div class="panel empty">${esc(t('admin.empty'))}</div>`;
@@ -74,13 +87,20 @@ function renderReds() {
       const overdue = r.status === 'pending' && r.dueAt < now;
       const pill = r.status === 'delivered'
         ? `<span class="pill delivered">${esc(t('status.delivered'))}</span>`
+        : r.status === 'canceled'
+          ? `<span class="pill canceled">${esc(t('status.canceled'))}</span>`
         : overdue
           ? `<span class="pill overdue">${esc(t('admin.overdue'))}</span>`
           : `<span class="pill pending">${esc(t('admin.pending'))}</span>`;
+      const dt = (ts) => fmtDate(ts, { dateStyle: 'medium', timeStyle: 'short' });
       const when = r.status === 'delivered'
-        ? t('admin.deliveredOn', { date: fmtDate(r.delivery.deliveredAt, { dateStyle: 'medium', timeStyle: 'short' }) })
-        : t('admin.dueOn', { date: fmtDate(r.dueAt, { dateStyle: 'medium', timeStyle: 'short' }) });
-      const body = r.status === 'delivered'
+        ? t('admin.deliveredOn', { date: dt(r.delivery.deliveredAt) })
+        : r.status === 'canceled'
+          ? t('admin.canceledOn', { date: dt(r.canceledAt) })
+          : t('admin.dueOn', { date: dt(r.dueAt) });
+      const body = r.status === 'canceled'
+        ? ''
+        : r.status === 'delivered'
         ? `<div class="delivered-info"><span><b>${esc(r.delivery.voucher)}</b>${r.delivery.pin ? ` · PIN ${esc(r.delivery.pin)}` : ''}${r.delivery.note ? ` · ${esc(r.delivery.note)}` : ''}</span>
              <button class="linkbtn" data-undo="${r.id}">${esc(t('admin.undo'))}</button></div>`
         : `<form data-deliver="${r.id}">
@@ -88,12 +108,13 @@ function renderReds() {
              <input name="pin" placeholder="${esc(t('admin.pin'))}">
              <input name="note" placeholder="${esc(t('admin.dNote'))}">
              <button class="btn small accent" type="submit">${esc(t('admin.send'))}</button>
-           </form>`;
+           </form>
+           <div style="margin-top:8px;text-align:right"><button class="linkbtn" data-cancel="${r.id}" data-value="${esc(money(r.value, r.currency))}">${esc(t('admin.cancel'))}</button></div>`;
       return `<div class="red${overdue ? ' overdue' : ''}">
         <div class="red-head">
           <div>
             <div class="red-title">${esc(r.shopName)} · ${esc(money(r.value, r.currency))}</div>
-            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())} · <span class="code">${esc(r.code)}</span></div>
+            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1" target="_blank">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
             <div class="red-sub">${esc(when)} · <a href="/status?id=${r.id}" target="_blank">${esc(t('admin.statusPage'))}</a></div>
           </div>
           ${pill}
@@ -131,6 +152,24 @@ function renderCodes() {
     .join('');
 }
 
+function renderWallets() {
+  if (!wallets.length) {
+    $('#wallets').innerHTML = `<tr><td colspan="4" class="empty">${esc(t('admin.empty'))}</td></tr>`;
+    return;
+  }
+  $('#wallets').innerHTML = [...wallets]
+    .sort((a, b) => b.balance - a.balance)
+    .map(
+      (w) => `<tr>
+        <td class="code">${esc(w.id.slice(0, 8))}…</td>
+        <td><b>${esc(cents(w.balance))}</b></td>
+        <td style="white-space:nowrap">${esc(fmtDate(w.createdAt, { dateStyle: 'short' }))}</td>
+        <td style="text-align:right"><a class="btn small ghost" href="/wallet?id=${w.id}&view=1" target="_blank">${esc(t('admin.openWallet'))}</a></td>
+      </tr>`,
+    )
+    .join('');
+}
+
 // ---- Events ----
 $('#login').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -148,8 +187,7 @@ $('#copyAdmin').addEventListener('click', (e) => copyText(`${location.origin}/ad
 document.querySelectorAll('.tabs button').forEach((b) =>
   b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
-    $('#tab-reds').hidden = b.dataset.tab !== 'reds';
-    $('#tab-codes').hidden = b.dataset.tab !== 'codes';
+    ['reds', 'codes', 'wallets'].forEach((n) => ($(`#tab-${n}`).hidden = b.dataset.tab !== n));
   }),
 );
 
@@ -219,10 +257,13 @@ $('#reds').addEventListener('submit', async (e) => {
 });
 
 $('#reds').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-undo]');
+  const b = e.target.closest('[data-undo],[data-cancel]');
   if (!b) return;
+  const action = b.dataset.cancel ? 'cancel' : 'undo';
+  if (action === 'cancel' && !confirm(t('admin.cancelConfirm', { value: b.dataset.value }))) return;
   try {
-    const r = await api('/api/admin/redemptions', { method: 'POST', key, body: { action: 'undo', id: b.dataset.undo } });
+    const r = await api('/api/admin/redemptions', { method: 'POST', key, body: { action, id: b.dataset.cancel || b.dataset.undo } });
+    if (action === 'cancel') return loadAll();
     reds = reds.map((x) => (x.id === r.redemption.id ? r.redemption : x));
     render();
   } catch (err) {

@@ -1,4 +1,5 @@
-import { cmd } from '../../lib/redis.js';
+import { cmd, pipeline } from '../../lib/redis.js';
+import { logCmd } from '../../lib/wallet.js';
 import { handler, send, readJson, requireAdmin, fail, str, baseUrl } from '../../lib/http.js';
 import { mailDelivered } from '../../lib/mail.js';
 
@@ -22,6 +23,7 @@ export default handler(['GET', 'POST'], async (req, res) => {
   if (body.action === 'deliver') {
     const voucher = str(body.voucher, 500);
     if (!voucher) throw fail(400, 'voucher');
+    if (red.status === 'canceled') throw fail(409, 'state');
     red.status = 'delivered';
     red.delivery = {
       voucher,
@@ -34,7 +36,23 @@ export default handler(['GET', 'POST'], async (req, res) => {
     return send(res, 200, { ok: true, mailed, redemption: red });
   }
 
+  // Stornieren: Betrag geht zurück aufs Guthabenkonto
+  if (body.action === 'cancel') {
+    if (red.status !== 'pending') throw fail(409, 'state');
+    red.status = 'canceled';
+    red.canceledAt = Date.now();
+    const cmds = [['SET', `red:${id}`, JSON.stringify(red)]];
+    if (red.walletId) {
+      const cents = red.amountCents ?? Math.round(red.value * 100);
+      cmds.push(['INCRBY', `wbal:${red.walletId}`, cents]);
+      cmds.push(logCmd(red.walletId, { type: 'refund', amount: cents, redemptionId: id, shopName: red.shopName }));
+    }
+    await pipeline(cmds);
+    return send(res, 200, { ok: true, redemption: red });
+  }
+
   if (body.action === 'undo') {
+    if (red.status !== 'delivered') throw fail(409, 'state');
     red.status = 'pending';
     delete red.delivery;
     await cmd('SET', `red:${id}`, JSON.stringify(red));

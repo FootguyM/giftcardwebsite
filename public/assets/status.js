@@ -1,4 +1,4 @@
-import { t, initLangSwitch, api, errText, money, fmtDate, esc, copyText } from './i18n.js';
+import { t, initLangSwitch, api, errText, money, fmtDate, esc, copyText, getWalletId } from './i18n.js';
 
 const box = document.querySelector('#box');
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -14,8 +14,11 @@ function render() {
   }
   if (!data) return;
   const delivered = data.status === 'delivered';
-  const steps = [t('status.received'), t('status.processing'), t('status.delivered')];
-  const active = delivered ? 3 : 2;
+  const canceled = data.status === 'canceled';
+  const walletId = data.walletId || getWalletId();
+  const walletLink = walletId ? `<p style="margin:20px 0 0"><a class="btn ghost small" href="/wallet?id=${esc(walletId)}">${esc(t('w.toWallet'))}</a></p>` : '';
+  const steps = [t('status.received'), t('status.processing'), canceled ? t('status.canceled') : t('status.delivered')];
+  const active = delivered || canceled ? 3 : 2;
   const d = data.delivery || {};
 
   const rows = [
@@ -39,13 +42,15 @@ function render() {
       ${steps.map((s, i) => `<div class="pt${i < active ? ' on' : ''}"><span class="dot">${i < active ? '✓' : i + 1}</span>${esc(s)}</div>`).join('')}
     </div>
     ${
-      delivered
+      canceled
+        ? `<p>${esc(t('status.canceledText'))}</p>`
+        : delivered
         ? `<div class="voucher-box">${rows}</div>
            <div class="row" style="justify-content:space-between"><p class="meta" style="margin:0">${esc(t('status.deliveredText'))}</p>
            <button class="btn small ghost" id="cp">${esc(t('copy'))}</button></div>`
         : `<p>${t('status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
            <p class="meta">${esc(t('status.bookmark'))}</p>`
-    }`;
+    }${walletLink}`;
   const cp = box.querySelector('#cp');
   if (cp) cp.addEventListener('click', () => copyText(d.voucher, cp));
 }
@@ -68,5 +73,5 @@ window.addEventListener('langchange', render);
 load();
 // Solange noch nicht zugestellt: jede Minute neu laden
 setInterval(() => {
-  if (data && data.status !== 'delivered' && !document.hidden) load();
+  if (data && data.status === 'pending' && !document.hidden) load();
 }, 60_000);

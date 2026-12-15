@@ -1,11 +1,10 @@
 # Freiwahl – Wunsch-Gutschein-Website (DE/EN)
 
-Kleine Website nach dem Wunschgutschein-Prinzip:
+Kleine Website nach dem Wunschgutschein-Prinzip – mit Guthabenkonto:
 
-1. Jemand gibt einen **Gutscheincode** ein → sieht das Guthaben
-2. wählt einen **Shop** (Amazon, Zalando, Steam …)
-3. gibt Name + E-Mail an → bekommt einen **Status-Link**
-4. Du besorgst den Gutschein und trägst ihn im Admin-Bereich ein → er erscheint auf der Status-Seite (**innerhalb von bis zu 3 Tagen**)
+1. Jemand lädt einen **Gutscheincode** auf → der Betrag landet auf seinem **Guthabenkonto** (wird beim ersten Mal automatisch angelegt, erreichbar über einen persönlichen Konto-Link). Mehrere Codes addieren sich.
+2. Vom Guthaben holt er sich jederzeit **Gutscheine für Shops seiner Wahl** – beliebige Beträge (ab 5 €), auch aufgeteilt auf mehrere Shops.
+3. Du besorgst den Gutschein und trägst ihn im Admin-Bereich ein → er erscheint auf der Status-Seite und im Verlauf (**innerhalb von bis zu 3 Tagen**). Stornierst du eine Bestellung, geht der Betrag zurück aufs Guthaben.
 
 Alles auf **Deutsch und Englisch** (Umschalter oben rechts, Sprache wird automatisch erkannt).
 
@@ -62,13 +61,16 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 
 **Codes**
 - Anzahl (1–200), Wert und Notiz eingeben → *Codes erzeugen*
-- Jeder Code hat einen **Einlöse-Link** (`/?code=XXXX-XXXX-XXXX`), bei dem der Code schon eingetragen ist – praktisch zum Verschicken
+- Jeder Code hat einen **Auflade-Link** (`/?code=XXXX-XXXX-XXXX`), bei dem der Code schon eingetragen ist – praktisch zum Verschicken
 - Offene Codes können gesperrt werden, CSV-Export für alle Codes
 
-**Einlösungen**
+**Bestellungen**
 - Offene zuerst, sortiert nach Frist; **überfällige** (älter als 3 Tage) rot markiert
-- Gutscheincode/Link + optional PIN und Hinweis eintragen → *Als zugestellt markieren* → erscheint sofort auf der Status-Seite der Person
-- Mit *Zurücksetzen* lässt sich das rückgängig machen
+- Gutscheincode/Link + optional PIN und Hinweis eintragen → *Als zugestellt markieren* → erscheint sofort auf der Status-Seite und im Verlauf der Person
+- *Stornieren & erstatten* bucht den Betrag zurück aufs Guthabenkonto; *Zurücksetzen* macht eine Zustellung rückgängig
+
+**Konten**
+- Alle Guthabenkonten mit aktuellem Stand; *Öffnen* zeigt das Konto, ohne es in deinem Browser zu speichern
 
 ## Optional: E-Mails verschicken
 Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](https://resend.com) (kostenloser Plan) werden zusätzlich E-Mails beim Einlösen und bei der Zustellung verschickt:
@@ -77,7 +79,7 @@ Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](
 - `MAIL_FROM` = z. B. `Freiwahl <gutschein@deine-domain.de>` (Domain muss in Resend verifiziert sein)
 
 ## Anpassen
-- **Shops, Name, Lieferzeit:** `lib/config.js`
+- **Shops, Name, Lieferzeit, Mindestbetrag:** `lib/config.js`
 - **Texte DE/EN:** `public/assets/i18n.js`
 - **Farben/Design:** Variablen oben in `public/assets/style.css`
 - **Eigene Domain:** Vercel → Settings → Domains
@@ -92,7 +94,9 @@ node dev-server.mjs
 ## Sicherheit
 - Codes: 12 Zeichen aus 32 Zeichen (~60 Bit) – nicht erratbar
 - Max. 30 Code-Versuche pro IP und Stunde
-- Ein Code kann nur genau einmal eingelöst werden (atomare Sperre in Redis)
+- Ein Code kann nur genau einmal aufgeladen werden (atomare Sperre in Redis)
+- Guthaben wird atomar abgebucht – auch bei gleichzeitigen Anfragen kann es nie ins Minus gehen
+- Konto-Links enthalten eine zufällige 128-Bit-ID
 - Status-Links enthalten eine zufällige 128-Bit-ID
 - Admin-API nur mit `ADMIN_SECRET`
 

@@ -1,0 +1,258 @@
+import {
+  t, apply, initLangSwitch, setGlobals, getLang, api, errText, money, cents, fmtDate, copyText, esc,
+  getWalletId, setWalletId, shopTile,
+} from './i18n.js';
+
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const id = params.get('id') || getWalletId();
+const state = { config: null, wallet: null, shop: null, amount: 0 };
+
+// ---------- Laden & Anzeigen ----------
+async function load() {
+  state.wallet = await api(`/api/wallet?id=${encodeURIComponent(id)}`);
+  if (!params.get('view')) setWalletId(id); // Admin-Ansicht merkt sich das Konto nicht
+  render();
+}
+
+function minCents() {
+  return (state.wallet?.minAmount ?? 5) * 100;
+}
+
+function render() {
+  const w = state.wallet;
+  if (!w) return;
+  $('#balance').textContent = cents(w.balance, w.currency);
+  $('#walletUrl').value = `${location.origin}/wallet?id=${w.id}`;
+  setGlobals({ min: money(w.minAmount, w.currency) });
+
+  const tooLow = w.balance < minCents();
+  $('#r-empty').hidden = !tooLow;
+  $('#r-emptyText').textContent = w.balance <= 0 ? t('w.empty') : t('w.tooLow');
+  const steps = ['r1', 'r2', 'r3'];
+  if (tooLow) {
+    steps.forEach((x) => ($(`#${x}`).hidden = true));
+  } else if ([...steps, 'r4'].every((x) => $(`#${x}`).hidden)) {
+    go(1);
+  }
+
+  renderShops();
+  renderChips();
+  renderSummary();
+  renderHistory();
+}
+
+function renderShops() {
+  if (!state.config) return;
+  const q = $('#search').value.trim().toLowerCase();
+  const list = state.config.shops.filter(
+    (s) => !q || s.name.toLowerCase().includes(q) || t(`cat.${s.cat}`).toLowerCase().includes(q),
+  );
+  $('#shops').innerHTML = list.map((s) => shopTile(s, state.shop?.id === s.id)).join('');
+  $('#noShops').hidden = list.length > 0;
+}
+
+function renderChips() {
+  const w = state.wallet;
+  const opts = [10, 25, 50, 100].map((v) => v * 100).filter((c) => c >= minCents() && c < w.balance);
+  $('#chips').innerHTML =
+    opts.map((c) => `<button type="button" class="chip" data-c="${c}">${esc(cents(c, w.currency))}</button>`).join('') +
+    `<button type="button" class="chip" data-c="${w.balance}">${esc(t('w.all'))} · ${esc(cents(w.balance, w.currency))}</button>`;
+  $('#minHint').textContent = t('w.minHint');
+}
+
+function renderSummary() {
+  if (state.shop) $('#shopSel').textContent = state.shop.name;
+  if (state.shop && state.amount)
+    $('#summary').textContent = t('w.summary', { value: cents(state.amount, state.wallet.currency), shop: state.shop.name });
+}
+
+function renderHistory() {
+  const w = state.wallet;
+  if (!w.events.length) {
+    $('#history').innerHTML = `<li class="empty">${esc(t('w.noHistory'))}</li>`;
+    return;
+  }
+  $('#history').innerHTML = w.events
+    .map((e) => {
+      const r = e.redemptionId ? w.redemptions[e.redemptionId] : null;
+      let title, sign, extra = '';
+      if (e.type === 'topup') {
+        title = t('w.evTopup');
+        sign = '+';
+        extra = `<span class="mono-sm">${esc(e.code)}</span>`;
+      } else if (e.type === 'refund') {
+        title = t('w.evRefund', { shop: e.shopName });
+        sign = '+';
+      } else {
+        title = t('w.evRedeem', { shop: e.shopName });
+        sign = '−';
+        if (r) {
+          const st = r.status === 'pending' && r.dueAt < Date.now() ? 'pending' : r.status;
+          const label = { pending: t('status.processing'), delivered: t('status.delivered'), canceled: t('status.canceled') }[st];
+          extra = `<span class="pill ${st}">${esc(label)}</span> <a href="/status?id=${r.id}">${esc(t('w.open'))}</a>`;
+        }
+      }
+      return `<li>
+        <div><div class="h-title">${esc(title)}</div><div class="meta">${esc(fmtDate(e.at, { dateStyle: 'medium', timeStyle: 'short' }))} ${extra}</div></div>
+        <div class="h-amount ${sign === '+' ? 'plus' : 'minus'}">${sign}${esc(cents(e.amount, w.currency))}</div>
+      </li>`;
+    })
+    .join('');
+}
+
+// ---------- Ablauf "Gutschein holen" ----------
+function go(n) {
+  if (n === 4) $('#flash').textContent = '';
+  ['r1', 'r2', 'r3', 'r4'].forEach((s, i) => ($(`#${s}`).hidden = i + 1 !== n));
+  if (n === 2) {
+    $('#amount').value = state.amount ? (state.amount / 100).toFixed(2) : '';
+    $('#amount').focus({ preventScroll: true });
+  }
+  if (n === 3) {
+    try {
+      $('#name').value ||= localStorage.getItem('name') || '';
+      $('#email').value ||= localStorage.getItem('email') || '';
+    } catch {}
+  }
+}
+
+$('#shops').addEventListener('click', (e) => {
+  const b = e.target.closest('.shop');
+  if (!b) return;
+  state.shop = state.config.shops.find((s) => s.id === b.dataset.id);
+  renderShops();
+  renderSummary();
+  go(2);
+});
+$('#search').addEventListener('input', renderShops);
+
+$('#chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (b) $('#amount').value = (Number(b.dataset.c) / 100).toFixed(2);
+});
+
+$('#r2').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('#err2').textContent = '';
+  const c = Math.round(Number(String($('#amount').value).replace(',', '.')) * 100);
+  if (!(c >= minCents())) return ($('#err2').textContent = t('err.amount'));
+  if (c > state.wallet.balance) return ($('#err2').textContent = t('err.balance'));
+  state.amount = c;
+  renderSummary();
+  go(3);
+});
+
+$('#r3').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#err3').textContent = '';
+  const name = $('#name').value.trim();
+  const email = $('#email').value.trim();
+  if (!name) return ($('#err3').textContent = t('err.name'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ($('#err3').textContent = t('err.email'));
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/redeem', {
+      method: 'POST',
+      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name, email, lang: getLang() },
+    });
+    try { localStorage.setItem('name', name); localStorage.setItem('email', email); } catch {}
+    $('#doneText').innerHTML = t('w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
+    $('#doneStatus').href = `/status?id=${r.id}`;
+    state.shop = null;
+    state.amount = 0;
+    go(4);
+    await load();
+  } catch (err) {
+    $('#err3').textContent = errText(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+
+// ---------- Tabs, Aufladen, Konto-Link ----------
+function showTab(name) {
+  $('#flash').textContent = '';
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  ['redeem', 'topup', 'history'].forEach((n) => ($(`#tab-${n}`).hidden = n !== name));
+}
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+$('#code').addEventListener('input', (e) => {
+  const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  e.target.value = raw.match(/.{1,4}/g)?.join('-') ?? '';
+});
+
+$('#tab-topup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#errTop').textContent = '';
+  const code = $('#code').value;
+  if (code.replace(/-/g, '').length !== 12) return ($('#errTop').textContent = t('err.invalid'));
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/topup', { method: 'POST', body: { code, walletId: id } });
+    $('#code').value = '';
+    flash(t('w.toppedUp', { amount: cents(r.added, r.currency) }));
+    await load();
+    showTab('redeem');
+    flash(t('w.toppedUp', { amount: cents(r.added, r.currency) }));
+  } catch (err) {
+    $('#errTop').textContent = errText(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#copyWallet').addEventListener('click', (e) => copyText($('#walletUrl').value, e.target));
+$('#forget').addEventListener('click', () => {
+  if (!confirm(t('w.forgetConfirm'))) return;
+  setWalletId('');
+  location.href = '/';
+});
+
+function flash(text) {
+  $('#flash').textContent = text;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- Start ----------
+async function init() {
+  initLangSwitch();
+  try { state.config = await api('/api/config'); } catch { state.config = { name: 'Freiwahl', deliveryDays: 3, shops: [] }; }
+  setGlobals({ days: state.config.deliveryDays });
+  document.querySelectorAll('.site-name').forEach((el) => (el.textContent = state.config.name));
+  document.title = `${state.config.name} – ${t('w.title')}`;
+  apply();
+
+  if (!id) {
+    $('#notFound').hidden = false;
+    return;
+  }
+  try {
+    await load();
+    $('#app').hidden = false;
+    // Adresszeile aufräumen, Konto-ID bleibt drin (zum Speichern als Lesezeichen)
+    const added = Number(params.get('added'));
+    if (added) {
+      let msg = t('w.toppedUp', { amount: cents(added, state.wallet.currency) });
+      if (params.get('new')) msg += ' ' + t('w.newWallet');
+      flash(msg);
+    }
+    history.replaceState(null, '', `/wallet?id=${id}${params.get('view') ? '&view=1' : ''}`);
+  } catch (e) {
+    if (e.code === 'nowallet' && getWalletId() === id) setWalletId('');
+    $('#notFound').hidden = false;
+    if (e.code !== 'nowallet') $('#notFound p').textContent = errText(e);
+  }
+}
+
+window.addEventListener('langchange', () => {
+  apply();
+  render();
+});
+
+init();

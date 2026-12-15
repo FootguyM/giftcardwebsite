@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guthaben</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'><rect width='32' height='24' rx='5' fill='%23c8432b'/><rect x='9' width='3' height='24' fill='%23fff'/><rect y='9' width='32' height='3' fill='%23fff'/></svg>">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Freiwahl</span></a>
+    <nav><div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></nav>
+  </header>
+
+  <main class="wallet">
+    <div class="panel narrow" id="notFound" hidden>
+      <p data-i18n="w.notFound"></p>
+      <a class="btn" href="/" data-i18n="w.toStart"></a>
+    </div>
+
+    <div id="app" hidden>
+      <p class="msg ok" id="flash"></p>
+
+      <section class="balance-card">
+        <div>
+          <p class="kicker" style="color:rgba(255,255,255,.8)" data-i18n="w.available"></p>
+          <div class="big" id="balance">…</div>
+        </div>
+        <div class="giftmark" aria-hidden="true"></div>
+      </section>
+
+      <div class="tabs">
+        <button data-tab="redeem" class="active" data-i18n="w.tabRedeem"></button>
+        <button data-tab="topup" data-i18n="w.tabTopup"></button>
+        <button data-tab="history" data-i18n="w.tabHistory"></button>
+      </div>
+
+      <!-- Gutschein holen -->
+      <section class="panel" id="tab-redeem">
+        <div id="r-empty" hidden><p class="meta" id="r-emptyText"></p></div>
+
+        <div class="step" id="r1">
+          <h2 data-i18n="w.step1"></h2>
+          <input class="search" id="search" type="text" data-i18n-ph="step2.search" autocomplete="off">
+          <div class="shops" id="shops" role="listbox"></div>
+          <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
+        </div>
+
+        <form class="step" id="r2" hidden novalidate>
+          <h2 data-i18n="w.step2"></h2>
+          <div class="summary"><span id="shopSel"></span><button class="linkbtn" type="button" data-go="1" data-i18n="change"></button></div>
+          <label for="amount" data-i18n="w.amount"></label>
+          <div class="field"><input id="amount" type="number" inputmode="decimal" min="1" step="0.01" class="amount-input"></div>
+          <div class="chips" id="chips"></div>
+          <p class="meta" id="minHint" style="font-size:13px"></p>
+          <button class="btn accent block" type="submit" data-i18n="w.next"></button>
+          <p class="msg err" id="err2"></p>
+        </form>
+
+        <form class="step" id="r3" hidden novalidate>
+          <h2 data-i18n="w.step3"></h2>
+          <div class="summary"><span id="summary"></span><button class="linkbtn" type="button" data-go="2" data-i18n="change"></button></div>
+          <div class="field"><label for="name" data-i18n="step3.name"></label><input id="name" type="text" autocomplete="name" maxlength="80" required></div>
+          <div class="field"><label for="email" data-i18n="step3.email"></label><input id="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <p class="hint" data-i18n="w.hint"></p>
+          <button class="btn accent block" type="submit" data-i18n="w.confirm"></button>
+          <p class="msg err" id="err3"></p>
+        </form>
+
+        <div class="step done" id="r4" hidden>
+          <div class="check">✓</div>
+          <h2 data-i18n="w.doneTitle"></h2>
+          <p id="doneText"></p>
+          <div class="row" style="justify-content:center">
+            <a class="btn" id="doneStatus" data-i18n="w.open"></a>
+            <button class="btn ghost" type="button" data-go="1" data-i18n="w.another"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aufladen -->
+      <form class="panel" id="tab-topup" hidden novalidate>
+        <label for="code" data-i18n="top.label"></label>
+        <div class="field"><input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16"></div>
+        <button class="btn accent block" type="submit" data-i18n="top.btn"></button>
+        <p class="msg err" id="errTop"></p>
+      </form>
+
+      <!-- Verlauf -->
+      <section class="panel" id="tab-history" hidden style="padding:8px 20px">
+        <ul class="history" id="history"></ul>
+      </section>
+
+      <section class="linkbox">
+        <h3 data-i18n="w.link"></h3>
+        <p class="meta" data-i18n="w.linkHint"></p>
+        <div class="copyline"><input id="walletUrl" type="text" readonly><button class="btn small ghost" type="button" id="copyWallet" data-i18n="copy"></button></div>
+        <button class="linkbtn" type="button" id="forget" data-i18n="w.forget"></button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/assets/wallet.js"></script>
+</body>
+</html>

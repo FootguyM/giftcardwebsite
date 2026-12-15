@@ -40,6 +40,7 @@
       <div class="tabs">
         <button data-tab="reds" class="active" data-i18n="admin.tabReds"></button>
         <button data-tab="codes" data-i18n="admin.tabCodes"></button>
+        <button data-tab="wallets" data-i18n="admin.tabWallets"></button>
       </div>
 
       <section id="tab-reds">
@@ -77,6 +78,15 @@
           <table>
             <thead><tr><th>Code</th><th data-i18n="admin.value"></th><th>Status</th><th data-i18n="admin.noteShort"></th><th data-i18n="admin.created"></th><th></th></tr></thead>
             <tbody id="codes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-wallets" hidden>
+        <div class="panel tablewrap" style="padding:8px 12px">
+          <table>
+            <thead><tr><th data-i18n="admin.wallet"></th><th data-i18n="admin.balance"></th><th data-i18n="admin.created"></th><th></th></tr></thead>
+            <tbody id="wallets"></tbody>
           </table>
         </div>
       </section>

@@ -16,5 +16,6 @@ export default handler(['GET'], async (req, res) => {
     createdAt: r.createdAt,
     dueAt: r.dueAt,
     delivery: r.status === 'delivered' ? r.delivery : null,
+    walletId: r.walletId || null,
   });
 });
