@@ -12,7 +12,8 @@
 <body>
   <header class="top">
     <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Freiwahl</span></a>
-    <nav><div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></nav>
+    <nav><select class="cur-switch" hidden aria-label="Währung"></select>
+      <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></nav>
   </header>
 
   <main class="wallet">
@@ -28,9 +29,12 @@
         <div>
           <p class="kicker" style="color:rgba(255,255,255,.8)" data-i18n="w.available"></p>
           <div class="big" id="balance">…</div>
+          <div class="approx" id="balanceApprox"></div>
         </div>
         <div class="giftmark" aria-hidden="true"></div>
       </section>
+
+      <p class="meta cur-note" id="curNote" hidden></p>
 
       <div class="tabs">
         <button data-tab="redeem" class="active" data-i18n="w.tabRedeem"></button>
@@ -53,7 +57,7 @@
           <h2 data-i18n="w.step2"></h2>
           <div class="summary"><span id="shopSel"></span><button class="linkbtn" type="button" data-go="1" data-i18n="change"></button></div>
           <label for="amount" data-i18n="w.amount"></label>
-          <div class="field"><input id="amount" type="number" inputmode="decimal" min="1" step="0.01" class="amount-input"></div>
+          <div class="field"><input id="amount" type="number" inputmode="decimal" min="1" step="0.01" class="amount-input"><div class="approx-input" id="amountApprox"></div></div>
           <div class="chips" id="chips"></div>
           <p class="meta" id="minHint" style="font-size:13px"></p>
           <button class="btn accent block" type="submit" data-i18n="w.next"></button>

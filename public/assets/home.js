@@ -1,7 +1,14 @@
-import { t, apply, initLangSwitch, setGlobals, api, errText, money, cents, getWalletId, setWalletId } from './i18n.js';
+import { t, apply, initLangSwitch, setGlobals, api, errText, money, cents, approxText, getWalletId, setWalletId, initCurrency } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 let config = null;
+let walletBalance = null;
+
+function renderChip() {
+  if (walletBalance === null) return;
+  $('#chipBalance').textContent = cents(walletBalance, 'EUR', { approx: false });
+  $('#chipApprox').textContent = approxText(walletBalance / 100);
+}
 
 function formatCodeInput(el) {
   const raw = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -14,7 +21,8 @@ async function showWallet() {
   if (!id) return;
   try {
     const w = await api(`/api/wallet?id=${id}`);
-    $('#chipBalance').textContent = cents(w.balance, w.currency);
+    walletBalance = w.balance;
+    renderChip();
     $('#walletChip').href = `/wallet?id=${id}`;
     $('#walletChip').hidden = false;
   } catch (e) {
@@ -29,7 +37,8 @@ async function init() {
   setGlobals({ days: config.deliveryDays });
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = config.name));
   document.title = config.name;
-  $('#artValue').textContent = money(50, config.currency).replace(/[.,]00/, '');
+  $('#artValue').textContent = money(50, config.currency, { approx: false }).replace(/[.,]00/, '');
+  initCurrency(config.rates);
   apply();
   const pre = new URLSearchParams(location.search).get('code');
   if (pre) { $('#code').value = pre; formatCodeInput($('#code')); }
@@ -55,5 +64,8 @@ $('#topup').addEventListener('submit', async (e) => {
   }
 });
 
-window.addEventListener('langchange', () => apply());
+window.addEventListener('langchange', () => {
+  apply();
+  renderChip();
+});
 init();

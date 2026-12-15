@@ -54,6 +54,8 @@ const DICT = {
     'w.forget': 'Auf diesem Gerät abmelden',
     'w.forgetConfirm': 'Konto auf diesem Gerät vergessen? Ohne deinen Konto-Link kommst du dann nicht mehr an dein Guthaben.',
     'w.toWallet': 'Zu meinem Guthaben',
+    'cur.note': 'Umrechnung nur zur Orientierung (EZB-Kurs vom {date}). Abgerechnet wird in Euro.',
+    'cur.label': 'Währung',
 
     'step3.name': 'Dein Name',
     'step3.email': 'Deine E-Mail-Adresse',
@@ -197,6 +199,8 @@ const DICT = {
     'w.forget': 'Sign out on this device',
     'w.forgetConfirm': 'Forget this account on this device? Without your account link you will no longer be able to access your balance.',
     'w.toWallet': 'Go to my balance',
+    'cur.note': 'Conversion for guidance only (ECB rate of {date}). All amounts are charged in euros.',
+    'cur.label': 'Currency',
 
     'step3.name': 'Your name',
     'step3.email': 'Your email address',
@@ -310,8 +314,41 @@ export function t(key, vars = {}) {
   return s.replace(/\{(\w+)\}/g, (_, k) => (all[k] ?? `{${k}}`));
 }
 
-export function money(value, currency = 'EUR') {
-  return new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB', { style: 'currency', currency }).format(value);
+const loc = () => (lang === 'de' ? 'de-DE' : 'en-GB');
+
+export function money(value, currency = 'EUR', { approx = true } = {}) {
+  const base = new Intl.NumberFormat(loc(), { style: 'currency', currency }).format(value);
+  const extra = approx && currency === 'EUR' ? approxText(value) : '';
+  return extra ? `${base} (${extra})` : base;
+}
+
+// ---- Anzeige-Währung (nur Umrechnung, gebucht wird in €) ----
+let rates = null;
+let displayCur = 'EUR';
+const REGION_CUR = { US: 'USD', GB: 'GBP', CH: 'CHF', PL: 'PLN', CZ: 'CZK', SE: 'SEK', DK: 'DKK', NO: 'NOK', HU: 'HUF', TR: 'TRY', CA: 'CAD', AU: 'AUD', JP: 'JPY' };
+
+export function approxText(eur) {
+  if (!rates || displayCur === 'EUR' || !rates[displayCur]) return '';
+  const v = eur * rates[displayCur];
+  return '≈ ' + new Intl.NumberFormat(loc(), { style: 'currency', currency: displayCur, maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v);
+}
+
+export function initCurrency(r) {
+  if (!r) return;
+  rates = r;
+  let saved = '';
+  try { saved = localStorage.getItem('displayCur') || ''; } catch {}
+  const region = (navigator.language || '').split('-')[1]?.toUpperCase();
+  displayCur = rates[saved] ? saved : REGION_CUR[region] && rates[REGION_CUR[region]] ? REGION_CUR[region] : 'EUR';
+  document.querySelectorAll('.cur-switch').forEach((sel) => {
+    sel.innerHTML = Object.keys(rates).map((c) => `<option value="${c}"${c === displayCur ? ' selected' : ''}>${c}</option>`).join('');
+    sel.hidden = false;
+    sel.onchange = () => {
+      displayCur = sel.value;
+      try { localStorage.setItem('displayCur', displayCur); } catch {}
+      window.dispatchEvent(new Event('langchange'));
+    };
+  });
 }
 
 export function fmtDate(ts, opts = { dateStyle: 'long' }) {
@@ -389,7 +426,8 @@ export function getWalletId() {
 export function setWalletId(id) {
   try { id ? localStorage.setItem('walletId', id) : localStorage.removeItem('walletId'); } catch {}
 }
-export const cents = (c, currency = 'EUR') => money(c / 100, currency);
+export const cents = (c, currency = 'EUR', opts) => money(c / 100, currency, opts);
+export const getDisplayCur = () => displayCur;
 
 export function shopTile(s, selected) {
   return `<button type="button" class="shop${selected ? ' sel' : ''}" data-id="${esc(s.id)}" role="option">

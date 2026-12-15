@@ -1,4 +1,4 @@
-import { t, initLangSwitch, api, errText, money, fmtDate, esc, copyText, getWalletId } from './i18n.js';
+import { t, initLangSwitch, api, errText, money, fmtDate, esc, copyText, getWalletId, initCurrency } from './i18n.js';
 
 const box = document.querySelector('#box');
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -67,7 +67,11 @@ async function load() {
 
 initLangSwitch();
 api('/api/config')
-  .then((c) => document.querySelectorAll('.site-name').forEach((el) => (el.textContent = c.name)))
+  .then((c) => {
+    document.querySelectorAll('.site-name').forEach((el) => (el.textContent = c.name));
+    initCurrency(c.rates);
+    render();
+  })
   .catch(() => {});
 window.addEventListener('langchange', render);
 load();

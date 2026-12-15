@@ -14,6 +14,7 @@
     <nav>
       <a href="#how" data-i18n="nav.how">So geht's</a>
       <a href="/wallet" data-i18n="nav.wallet"></a>
+      <select class="cur-switch" hidden aria-label="Währung"></select>
       <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
     </nav>
   </header>
@@ -34,7 +35,7 @@
 
       <div class="panel">
         <a class="wallet-chip" id="walletChip" href="/wallet" hidden>
-          <span><small data-i18n="top.hasWallet"></small><b id="chipBalance">…</b></span>
+          <span><small data-i18n="top.hasWallet"></small><b id="chipBalance">…</b> <small class="approx-sm" id="chipApprox"></small></span>
           <span class="go" data-i18n="top.open"></span>
         </a>
         <form id="topup" novalidate>

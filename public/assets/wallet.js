@@ -1,6 +1,6 @@
 import {
   t, apply, initLangSwitch, setGlobals, getLang, api, errText, money, cents, fmtDate, copyText, esc,
-  getWalletId, setWalletId, shopTile,
+  getWalletId, setWalletId, shopTile, approxText, initCurrency, getDisplayCur,
 } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
@@ -22,7 +22,12 @@ function minCents() {
 function render() {
   const w = state.wallet;
   if (!w) return;
-  $('#balance').textContent = cents(w.balance, w.currency);
+  $('#balance').textContent = cents(w.balance, w.currency, { approx: false });
+  $('#balanceApprox').textContent = approxText(w.balance / 100);
+  const showNote = getDisplayCur() !== 'EUR' && state.config?.ratesDate;
+  $('#curNote').hidden = !showNote;
+  if (showNote) $('#curNote').textContent = t('cur.note', { date: fmtDate(state.config.ratesDate) });
+  updateAmountApprox();
   $('#walletUrl').value = `${location.origin}/wallet?id=${w.id}`;
   setGlobals({ min: money(w.minAmount, w.currency) });
 
@@ -56,8 +61,8 @@ function renderChips() {
   const w = state.wallet;
   const opts = [10, 25, 50, 100].map((v) => v * 100).filter((c) => c >= minCents() && c < w.balance);
   $('#chips').innerHTML =
-    opts.map((c) => `<button type="button" class="chip" data-c="${c}">${esc(cents(c, w.currency))}</button>`).join('') +
-    `<button type="button" class="chip" data-c="${w.balance}">${esc(t('w.all'))} · ${esc(cents(w.balance, w.currency))}</button>`;
+    opts.map((c) => `<button type="button" class="chip" data-c="${c}">${esc(cents(c, w.currency, { approx: false }))}</button>`).join('') +
+    `<button type="button" class="chip" data-c="${w.balance}">${esc(t('w.all'))} · ${esc(cents(w.balance, w.currency, { approx: false }))}</button>`;
   $('#minHint').textContent = t('w.minHint');
 }
 
@@ -95,7 +100,7 @@ function renderHistory() {
       }
       return `<li>
         <div><div class="h-title">${esc(title)}</div><div class="meta">${esc(fmtDate(e.at, { dateStyle: 'medium', timeStyle: 'short' }))} ${extra}</div></div>
-        <div class="h-amount ${sign === '+' ? 'plus' : 'minus'}">${sign}${esc(cents(e.amount, w.currency))}</div>
+        <div class="h-amount ${sign === '+' ? 'plus' : 'minus'}">${sign}${esc(cents(e.amount, w.currency, { approx: false }))}<small>${esc(approxText(e.amount / 100))}</small></div>
       </li>`;
     })
     .join('');
@@ -107,6 +112,7 @@ function go(n) {
   ['r1', 'r2', 'r3', 'r4'].forEach((s, i) => ($(`#${s}`).hidden = i + 1 !== n));
   if (n === 2) {
     $('#amount').value = state.amount ? (state.amount / 100).toFixed(2) : '';
+    updateAmountApprox();
     $('#amount').focus({ preventScroll: true });
   }
   if (n === 3) {
@@ -127,9 +133,16 @@ $('#shops').addEventListener('click', (e) => {
 });
 $('#search').addEventListener('input', renderShops);
 
+function updateAmountApprox() {
+  const v = Number(String($('#amount').value).replace(',', '.'));
+  $('#amountApprox').textContent = v > 0 ? approxText(v) : '';
+}
+$('#amount').addEventListener('input', updateAmountApprox);
+
 $('#chips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip');
   if (b) $('#amount').value = (Number(b.dataset.c) / 100).toFixed(2);
+  updateAmountApprox();
 });
 
 $('#r2').addEventListener('submit', (e) => {
@@ -224,6 +237,7 @@ async function init() {
   initLangSwitch();
   try { state.config = await api('/api/config'); } catch { state.config = { name: 'Freiwahl', deliveryDays: 3, shops: [] }; }
   setGlobals({ days: state.config.deliveryDays });
+  initCurrency(state.config.rates);
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = state.config.name));
   document.title = `${state.config.name} – ${t('w.title')}`;
   apply();

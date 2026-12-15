@@ -51,6 +51,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top nav .linkbtn { white-space: nowrap; }
 .red-sub .code { white-space: nowrap; font-family: var(--mono); }
 
+.cur-switch {
+  width: auto; border: 1px solid var(--line); background: var(--paper); border-radius: 999px;
+  padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
 .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--paper); }
 .lang-switch button {
   border: 0; background: none; padding: 4px 11px; border-radius: 999px; cursor: pointer;
@@ -234,6 +238,11 @@ main.wallet { max-width: 640px; }
 .giftmark::before { content: ''; position: absolute; right: 22%; top: 0; bottom: 0; width: 14px; background: rgba(255,255,255,.16); }
 .giftmark::after { content: ''; position: absolute; left: 0; right: 0; top: 58%; height: 14px; background: rgba(255,255,255,.16); }
 #flash { margin: 0 0 14px; }
+.balance-card .approx { font-size: 16px; opacity: .85; margin-top: 6px; min-height: 1em; }
+.approx-input { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 1em; }
+.approx-sm { font-size: 12px; color: var(--ok); font-weight: 500; display: inline !important; }
+.history .h-amount small { display: block; font: 12px var(--sans); color: var(--muted); text-align: right; }
+.cur-note { font-size: 12px; margin: -8px 0 16px; }
 .amount-input { font: 600 26px var(--serif) !important; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 10px; }
 .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -265,7 +274,8 @@ main.wallet .tabs button { flex: 1; white-space: nowrap; padding: 9px 6px; }
 }
 @media (max-width: 520px) {
   .top { padding: 16px; flex-wrap: wrap; gap: 10px; }
-  .top nav { gap: 12px; }
+  .top nav { gap: 8px; }
+  .cur-switch { padding: 5px 6px; }
   .top nav a { display: none; }
   main { padding: 0 16px 48px; }
   .panel { padding: 20px; }
