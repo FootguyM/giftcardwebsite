@@ -1,0 +1,10 @@
+{
+  "name": "wunsch-gutschein",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kleine Wunschgutschein-Website (DE/EN) für Vercel",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  }
+}

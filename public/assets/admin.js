@@ -1,0 +1,257 @@
+import { t, apply, initLangSwitch, api, errText, money, fmtDate, esc, copyText } from './i18n.js';
+
+const $ = (s) => document.querySelector(s);
+let key = '';
+let codes = [];
+let reds = [];
+let lastNew = [];
+
+// ---- Schlüssel: aus dem Admin-Link (#key=...) oder aus der Sitzung ----
+function readKey() {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) {
+    const k = decodeURIComponent(m[1]);
+    history.replaceState(null, '', location.pathname); // Schlüssel aus der Adresszeile entfernen
+    return k;
+  }
+  try { return sessionStorage.getItem('adminKey') || ''; } catch { return ''; }
+}
+function saveKey(k) {
+  key = k;
+  try { k ? sessionStorage.setItem('adminKey', k) : sessionStorage.removeItem('adminKey'); } catch {}
+}
+
+async function login(k) {
+  saveKey(k);
+  try {
+    await loadAll();
+    $('#login').hidden = true;
+    $('#dash').hidden = false;
+    $('#logout').hidden = false;
+    $('#copyAdmin').hidden = false;
+  } catch (e) {
+    saveKey('');
+    $('#login').hidden = false;
+    $('#dash').hidden = true;
+    $('#loginErr').textContent = errText(e);
+  }
+}
+
+async function loadAll() {
+  const [c, r] = await Promise.all([api('/api/admin/codes', { key }), api('/api/admin/redemptions', { key })]);
+  codes = c.codes;
+  reds = r.redemptions;
+  render();
+}
+
+// ---- Rendering ----
+function render() {
+  renderStats();
+  renderReds();
+  renderCodes();
+  if (lastNew.length) $('#newCount').textContent = t('admin.newCodes', { n: lastNew.length });
+}
+
+function renderStats() {
+  const now = Date.now();
+  const pending = reds.filter((r) => r.status === 'pending');
+  const overdue = pending.filter((r) => r.dueAt < now).length;
+  $('#stats').textContent = t('admin.stats', { pending: pending.length, overdue, done: reds.length - pending.length });
+}
+
+function renderReds() {
+  const now = Date.now();
+  const sorted = [...reds].sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+    return a.status === 'pending' ? a.dueAt - b.dueAt : (b.delivery?.deliveredAt || 0) - (a.delivery?.deliveredAt || 0);
+  });
+  if (!sorted.length) {
+    $('#reds').innerHTML = `<div class="panel empty">${esc(t('admin.empty'))}</div>`;
+    return;
+  }
+  $('#reds').innerHTML = sorted
+    .map((r) => {
+      const overdue = r.status === 'pending' && r.dueAt < now;
+      const pill = r.status === 'delivered'
+        ? `<span class="pill delivered">${esc(t('status.delivered'))}</span>`
+        : overdue
+          ? `<span class="pill overdue">${esc(t('admin.overdue'))}</span>`
+          : `<span class="pill pending">${esc(t('admin.pending'))}</span>`;
+      const when = r.status === 'delivered'
+        ? t('admin.deliveredOn', { date: fmtDate(r.delivery.deliveredAt, { dateStyle: 'medium', timeStyle: 'short' }) })
+        : t('admin.dueOn', { date: fmtDate(r.dueAt, { dateStyle: 'medium', timeStyle: 'short' }) });
+      const body = r.status === 'delivered'
+        ? `<div class="delivered-info"><span><b>${esc(r.delivery.voucher)}</b>${r.delivery.pin ? ` · PIN ${esc(r.delivery.pin)}` : ''}${r.delivery.note ? ` · ${esc(r.delivery.note)}` : ''}</span>
+             <button class="linkbtn" data-undo="${r.id}">${esc(t('admin.undo'))}</button></div>`
+        : `<form data-deliver="${r.id}">
+             <input name="voucher" required placeholder="${esc(t('admin.voucher'))}">
+             <input name="pin" placeholder="${esc(t('admin.pin'))}">
+             <input name="note" placeholder="${esc(t('admin.dNote'))}">
+             <button class="btn small accent" type="submit">${esc(t('admin.send'))}</button>
+           </form>`;
+      return `<div class="red${overdue ? ' overdue' : ''}">
+        <div class="red-head">
+          <div>
+            <div class="red-title">${esc(r.shopName)} · ${esc(money(r.value, r.currency))}</div>
+            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())} · <span class="code">${esc(r.code)}</span></div>
+            <div class="red-sub">${esc(when)} · <a href="/status?id=${r.id}" target="_blank">${esc(t('admin.statusPage'))}</a></div>
+          </div>
+          ${pill}
+        </div>
+        ${body}
+      </div>`;
+    })
+    .join('');
+}
+
+function renderCodes() {
+  const f = $('#filter').value;
+  const list = codes.filter((c) => !f || c.status === f);
+  if (!list.length) {
+    $('#codes').innerHTML = `<tr><td colspan="6" class="empty">${esc(t('admin.empty'))}</td></tr>`;
+    return;
+  }
+  $('#codes').innerHTML = list
+    .map(
+      (c) => `<tr>
+        <td class="code">${esc(c.code)}</td>
+        <td>${esc(money(c.value, c.currency))}</td>
+        <td><span class="pill ${c.status}">${esc(t(`admin.${c.status}`))}</span></td>
+        <td>${esc(c.note || '')}</td>
+        <td style="white-space:nowrap">${esc(fmtDate(c.createdAt, { dateStyle: 'short' }))}</td>
+        <td style="white-space:nowrap;text-align:right">
+          <button class="btn small ghost" data-copy="${esc(c.code)}">${esc(t('admin.copyCode'))}</button>
+          ${c.status === 'open'
+            ? `<button class="btn small ghost" data-copylink="${esc(c.code)}">${esc(t('admin.copyRedeemLink'))}</button>
+               <button class="btn small ghost" data-revoke="${esc(c.code)}">${esc(t('admin.revoke'))}</button>`
+            : ''}
+        </td>
+      </tr>`,
+    )
+    .join('');
+}
+
+// ---- Events ----
+$('#login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('#loginErr').textContent = '';
+  login($('#key').value.trim());
+});
+
+$('#logout').addEventListener('click', () => {
+  saveKey('');
+  location.reload();
+});
+
+$('#copyAdmin').addEventListener('click', (e) => copyText(`${location.origin}/admin#key=${encodeURIComponent(key)}`, e.target));
+
+document.querySelectorAll('.tabs button').forEach((b) =>
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+    $('#tab-reds').hidden = b.dataset.tab !== 'reds';
+    $('#tab-codes').hidden = b.dataset.tab !== 'codes';
+  }),
+);
+
+$('#gen').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#genErr').textContent = '';
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/admin/codes', {
+      method: 'POST',
+      key,
+      body: { action: 'generate', count: $('#gCount').value, value: $('#gValue').value, note: $('#gNote').value },
+    });
+    lastNew = r.codes;
+    $('#newList').value = lastNew.map((c) => `${c.code}  ${location.origin}/?code=${c.code}`).join('\n');
+    $('#newcodes').hidden = false;
+    codes = [...r.codes, ...codes];
+    render();
+  } catch (err) {
+    $('#genErr').textContent = err.code === 'count' || err.code === 'value' ? '1–200 / 1–10000 €' : errText(err);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#copyNew').addEventListener('click', (e) => copyText($('#newList').value, e.target));
+$('#filter').addEventListener('change', renderCodes);
+
+$('#codes').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.copy) return copyText(b.dataset.copy, b);
+  if (b.dataset.copylink) return copyText(`${location.origin}/?code=${b.dataset.copylink}`, b);
+  if (b.dataset.revoke) {
+    if (!confirm(t('admin.revokeConfirm', { code: b.dataset.revoke }))) return;
+    try {
+      const r = await api('/api/admin/codes', { method: 'POST', key, body: { action: 'revoke', code: b.dataset.revoke } });
+      codes = codes.map((c) => (c.code === r.code.code ? r.code : c));
+      render();
+    } catch (err) {
+      alert(errText(err));
+      loadAll().catch(() => {});
+    }
+  }
+});
+
+$('#reds').addEventListener('submit', async (e) => {
+  const form = e.target.closest('form[data-deliver]');
+  if (!form) return;
+  e.preventDefault();
+  const btn = form.querySelector('button');
+  btn.disabled = true;
+  try {
+    const fd = new FormData(form);
+    const r = await api('/api/admin/redemptions', {
+      method: 'POST',
+      key,
+      body: { action: 'deliver', id: form.dataset.deliver, voucher: fd.get('voucher'), pin: fd.get('pin'), note: fd.get('note') },
+    });
+    reds = reds.map((x) => (x.id === r.redemption.id ? r.redemption : x));
+    render();
+  } catch (err) {
+    alert(errText(err));
+    btn.disabled = false;
+  }
+});
+
+$('#reds').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-undo]');
+  if (!b) return;
+  try {
+    const r = await api('/api/admin/redemptions', { method: 'POST', key, body: { action: 'undo', id: b.dataset.undo } });
+    reds = reds.map((x) => (x.id === r.redemption.id ? r.redemption : x));
+    render();
+  } catch (err) {
+    alert(errText(err));
+  }
+});
+
+$('#csv').addEventListener('click', () => {
+  const rows = [['code', 'value', 'currency', 'status', 'note', 'created', 'redeem_link']].concat(
+    codes.map((c) => [c.code, c.value, c.currency, c.status, c.note || '', new Date(c.createdAt).toISOString(), `${location.origin}/?code=${c.code}`]),
+  );
+  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `codes-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+window.addEventListener('langchange', render);
+
+// ---- Start ----
+initLangSwitch();
+api('/api/config')
+  .then((c) => document.querySelectorAll('.site-name').forEach((el) => (el.textContent = c.name)))
+  .catch(() => {});
+const k = readKey();
+if (k) login(k);
+else {
+  $('#login').hidden = false;
+  apply();
+}

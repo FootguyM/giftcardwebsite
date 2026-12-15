@@ -1,0 +1,72 @@
+import { t, initLangSwitch, api, errText, money, fmtDate, esc, copyText } from './i18n.js';
+
+const box = document.querySelector('#box');
+const id = new URLSearchParams(location.search).get('id') || '';
+let data = null;
+let error = null;
+
+const isUrl = (s) => /^https?:\/\/\S+$/i.test(s);
+
+function render() {
+  if (error) {
+    box.innerHTML = `<h2 style="font:500 26px var(--serif);margin:0 0 8px">${esc(t('status.title'))}</h2><p class="msg err">${esc(errText(error))}</p>`;
+    return;
+  }
+  if (!data) return;
+  const delivered = data.status === 'delivered';
+  const steps = [t('status.received'), t('status.processing'), t('status.delivered')];
+  const active = delivered ? 3 : 2;
+  const d = data.delivery || {};
+
+  const rows = [
+    ['status.voucher', d.voucher],
+    ['status.pin', d.pin],
+    ['status.note', d.note],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => {
+      const val = isUrl(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+      return `<div class="k">${esc(t(k))}</div><div class="v">${val}</div>`;
+    })
+    .join('');
+
+  box.innerHTML = `
+    <p class="kicker">${esc(t('status.title'))}</p>
+    <h2 style="font:500 32px/1.1 var(--serif);margin:0 0 4px">${esc(data.shopName)} · ${esc(money(data.value, data.currency))}</h2>
+    <p class="meta" style="margin:0 0 24px">${esc(t('status.redeemedOn', { date: fmtDate(data.createdAt) }))}</p>
+    <div class="timeline">
+      <div class="bar" style="width:${active === 3 ? 'calc(100% - 28px)' : 'calc(50% - 14px)'}"></div>
+      ${steps.map((s, i) => `<div class="pt${i < active ? ' on' : ''}"><span class="dot">${i < active ? '✓' : i + 1}</span>${esc(s)}</div>`).join('')}
+    </div>
+    ${
+      delivered
+        ? `<div class="voucher-box">${rows}</div>
+           <div class="row" style="justify-content:space-between"><p class="meta" style="margin:0">${esc(t('status.deliveredText'))}</p>
+           <button class="btn small ghost" id="cp">${esc(t('copy'))}</button></div>`
+        : `<p>${t('status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
+           <p class="meta">${esc(t('status.bookmark'))}</p>`
+    }`;
+  const cp = box.querySelector('#cp');
+  if (cp) cp.addEventListener('click', () => copyText(d.voucher, cp));
+}
+
+async function load() {
+  try {
+    data = await api(`/api/status?id=${encodeURIComponent(id)}`);
+    error = null;
+  } catch (e) {
+    error = e;
+  }
+  render();
+}
+
+initLangSwitch();
+api('/api/config')
+  .then((c) => document.querySelectorAll('.site-name').forEach((el) => (el.textContent = c.name)))
+  .catch(() => {});
+window.addEventListener('langchange', render);
+load();
+// Solange noch nicht zugestellt: jede Minute neu laden
+setInterval(() => {
+  if (data && data.status !== 'delivered' && !document.hidden) load();
+}, 60_000);

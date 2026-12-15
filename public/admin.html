@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'><rect width='32' height='24' rx='5' fill='%231d1916'/><rect x='9' width='3' height='24' fill='%23fff'/><rect y='9' width='32' height='3' fill='%23fff'/></svg>">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Freiwahl</span></a>
+    <nav>
+      <button class="linkbtn" id="copyAdmin" hidden data-i18n="admin.copyLink"></button>
+      <button class="linkbtn" id="logout" hidden data-i18n="admin.logout"></button>
+      <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Login -->
+    <form class="panel narrow" id="login" hidden>
+      <h2 style="font:500 28px var(--serif);margin:0 0 16px" data-i18n="admin.title"></h2>
+      <div class="field">
+        <label for="key" data-i18n="admin.key"></label>
+        <input id="key" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn block" type="submit" data-i18n="admin.login"></button>
+      <p class="msg err" id="loginErr"></p>
+    </form>
+
+    <!-- Dashboard -->
+    <div id="dash" hidden>
+      <div class="admin-head">
+        <h1 data-i18n="admin.title"></h1>
+        <span class="stats" id="stats"></span>
+      </div>
+      <div class="tabs">
+        <button data-tab="reds" class="active" data-i18n="admin.tabReds"></button>
+        <button data-tab="codes" data-i18n="admin.tabCodes"></button>
+      </div>
+
+      <section id="tab-reds">
+        <div class="reds" id="reds"></div>
+      </section>
+
+      <section id="tab-codes" hidden>
+        <form class="panel" id="gen">
+          <h2 style="font:500 22px var(--serif);margin:0 0 14px" data-i18n="admin.gen"></h2>
+          <div class="grid-form">
+            <div class="field"><label for="gCount" data-i18n="admin.count"></label><input id="gCount" type="number" min="1" max="200" value="1" required></div>
+            <div class="field"><label for="gValue" data-i18n="admin.value"></label><input id="gValue" type="number" min="1" max="10000" step="0.01" value="25" required></div>
+            <div class="field note"><label for="gNote" data-i18n="admin.note"></label><input id="gNote" type="text" maxlength="100"></div>
+            <button class="btn accent" type="submit" data-i18n="admin.genBtn"></button>
+          </div>
+          <p class="msg err" id="genErr"></p>
+          <div class="newcodes" id="newcodes" hidden>
+            <div class="row end" style="margin:0 0 8px"><b id="newCount"></b>
+              <div class="row"><button class="btn small ghost" type="button" id="copyNew" data-i18n="admin.copyAll"></button></div>
+            </div>
+            <textarea id="newList" readonly></textarea>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <select id="filter">
+            <option value="" data-i18n="admin.filterAll"></option>
+            <option value="open" data-i18n="admin.open"></option>
+            <option value="redeemed" data-i18n="admin.redeemed"></option>
+            <option value="revoked" data-i18n="admin.revoked"></option>
+          </select>
+          <button class="btn small ghost" id="csv" data-i18n="admin.csv"></button>
+        </div>
+        <div class="panel tablewrap" style="padding:8px 12px">
+          <table>
+            <thead><tr><th>Code</th><th data-i18n="admin.value"></th><th>Status</th><th data-i18n="admin.noteShort"></th><th data-i18n="admin.created"></th><th></th></tr></thead>
+            <tbody id="codes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/assets/admin.js"></script>
+</body>
+</html>

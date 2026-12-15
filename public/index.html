@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gutschein einlösen</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'><rect width='32' height='24' rx='5' fill='%23c8432b'/><rect x='9' width='3' height='24' fill='%23fff'/><rect y='9' width='32' height='3' fill='%23fff'/></svg>">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Freiwahl</span></a>
+    <nav>
+      <a href="#how" data-i18n="nav.how">So geht's</a>
+      <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="kicker" data-i18n="hero.kicker"></p>
+        <h1 data-i18n-html="hero.title"></h1>
+        <p class="lead" data-i18n="hero.sub"></p>
+        <div class="hero-art">
+          <div class="giftcard" aria-hidden="true">
+            <div class="gc-top"><span class="gc-name site-name">Freiwahl</span><span>🎁</span></div>
+            <div class="gc-bottom"><span class="gc-code">XXXX-XXXX-XXXX</span><span class="gc-value" id="artValue">€</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <!-- Schritt 1: Code -->
+        <form class="step" id="step1" novalidate>
+          <label for="code" data-i18n="step1.label"></label>
+          <div class="field">
+            <input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" required>
+          </div>
+          <button class="btn accent block" type="submit" data-i18n="step1.btn"></button>
+          <p class="msg err" id="err1"></p>
+        </form>
+
+        <!-- Schritt 2: Shop -->
+        <div class="step" id="step2" hidden>
+          <div class="balance"><span data-i18n="step1.valid"></span><b id="balance"></b></div>
+          <h2 data-i18n="step2.title"></h2>
+          <input class="search" id="search" type="text" data-i18n-ph="step2.search" autocomplete="off">
+          <div class="shops" id="shops" role="listbox"></div>
+          <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
+          <div class="row end">
+            <button class="linkbtn" type="button" data-back="1" data-i18n="back"></button>
+          </div>
+        </div>
+
+        <!-- Schritt 3: Kontakt -->
+        <form class="step" id="step3" hidden novalidate>
+          <h2 data-i18n="step3.title"></h2>
+          <div class="summary"><span id="summary"></span><button class="linkbtn" type="button" data-back="2" data-i18n="change"></button></div>
+          <div class="field">
+            <label for="name" data-i18n="step3.name"></label>
+            <input id="name" type="text" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="email" data-i18n="step3.email"></label>
+            <input id="email" type="email" autocomplete="email" maxlength="200" required>
+          </div>
+          <p class="hint" data-i18n="step3.hint"></p>
+          <button class="btn accent block" type="submit" data-i18n="step3.btn"></button>
+          <p class="msg err" id="err3"></p>
+        </form>
+
+        <!-- Schritt 4: Fertig -->
+        <div class="step done" id="step4" hidden>
+          <div class="check">✓</div>
+          <h2 data-i18n="done.title"></h2>
+          <p id="doneText"></p>
+          <p id="doneMailed" data-i18n="done.mailed" hidden></p>
+          <p style="text-align:left;margin-bottom:0;color:var(--ink);font-weight:600;font-size:14px" data-i18n="done.save"></p>
+          <div class="copyline">
+            <input id="statusUrl" type="text" readonly>
+            <button class="btn small ghost" type="button" id="copyStatus" data-i18n="copy"></button>
+          </div>
+          <div class="row" style="justify-content:center">
+            <a class="btn" id="openStatus" data-i18n="done.open"></a>
+            <button class="btn ghost" type="button" id="again" data-i18n="done.again"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <h2 data-i18n="how.title"></h2>
+      <ol>
+        <li><h3 data-i18n="how.1t"></h3><p data-i18n="how.1d"></p></li>
+        <li><h3 data-i18n="how.2t"></h3><p data-i18n="how.2d"></p></li>
+        <li><h3 data-i18n="how.3t"></h3><p data-i18n="how.3d"></p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer data-i18n="footer"></footer>
+
+  <script type="module" src="/assets/redeem.js"></script>
+</body>
+</html>
