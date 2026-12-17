@@ -3,10 +3,12 @@ import {
   getWalletId, setWalletId, shopTile, approxText, initCurrency, getDisplayCur,
 } from './i18n.js';
 
+const REGION_GUESS = { DE: 'de', AT: 'at', CH: 'ch', US: 'us', GB: 'uk', FR: 'fr', ES: 'es', IT: 'it', NL: 'nl', PL: 'pl', TR: 'tr' };
+
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const id = params.get('id') || getWalletId();
-const state = { config: null, wallet: null, shop: null, amount: 0 };
+const state = { config: null, wallet: null, shop: null, amount: 0, cat: '', region: '' };
 
 // ---------- Laden & Anzeigen ----------
 async function load() {
@@ -47,12 +49,30 @@ function render() {
   renderHistory();
 }
 
+function renderFilters() {
+  const c = state.config;
+  if (!c) return;
+  const regions = c.regions || [];
+  $('#region').innerHTML =
+    `<option value="">${esc(t('f.allRegions'))}</option>` +
+    regions.map((r) => `<option value="${r}"${r === state.region ? ' selected' : ''}>${esc(t(`reg.${r}`))}</option>`).join('');
+  const cats = [...new Set(c.shops.map((s) => s.cat))];
+  $('#cats').innerHTML = ['', ...cats]
+    .map((k) => `<button type="button" class="chip${k === state.cat ? ' on' : ''}" data-cat="${k}">${esc(k ? t(`cat.${k}`) : t('f.allCats'))}</button>`)
+    .join('');
+}
+
 function renderShops() {
   if (!state.config) return;
   const q = $('#search').value.trim().toLowerCase();
-  const list = state.config.shops.filter(
-    (s) => !q || s.name.toLowerCase().includes(q) || t(`cat.${s.cat}`).toLowerCase().includes(q),
-  );
+  const list = state.config.shops.filter((s) => {
+    const regs = s.regions || ['global'];
+    if (state.region && !regs.includes(state.region) && !regs.includes('global')) return false;
+    if (state.cat && s.cat !== state.cat) return false;
+    return !q || s.name.toLowerCase().includes(q) || t(`cat.${s.cat}`).toLowerCase().includes(q);
+  });
+  // Shops speziell für das gewählte Land zuerst, dann weltweite
+  if (state.region) list.sort((a, b) => (a.regions || []).includes('global') - (b.regions || []).includes('global'));
   $('#shops').innerHTML = list.map((s) => shopTile(s, state.shop?.id === s.id)).join('');
   $('#noShops').hidden = list.length > 0;
 }
@@ -132,6 +152,18 @@ $('#shops').addEventListener('click', (e) => {
   go(2);
 });
 $('#search').addEventListener('input', renderShops);
+$('#region').addEventListener('change', (e) => {
+  state.region = e.target.value;
+  try { localStorage.setItem('shopRegion', state.region); } catch {}
+  renderShops();
+});
+$('#cats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cat]');
+  if (!b) return;
+  state.cat = b.dataset.cat;
+  renderFilters();
+  renderShops();
+});
 
 function updateAmountApprox() {
   const v = Number(String($('#amount').value).replace(',', '.'));
@@ -238,6 +270,13 @@ async function init() {
   try { state.config = await api('/api/config'); } catch { state.config = { name: 'Freiwahl', deliveryDays: 3, shops: [] }; }
   setGlobals({ days: state.config.deliveryDays });
   initCurrency(state.config.rates);
+  // Land für die Shop-Auswahl: zuletzt gewählt, sonst nach Gerät, sonst alle
+  let savedRegion = null;
+  try { savedRegion = localStorage.getItem('shopRegion'); } catch {}
+  const devRegion = REGION_GUESS[(navigator.language || '').split('-')[1]?.toUpperCase()] || '';
+  state.region = savedRegion ?? devRegion;
+  if (state.region && !(state.config.regions || []).includes(state.region)) state.region = '';
+  renderFilters();
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = state.config.name));
   document.title = `${state.config.name} – ${t('w.title')}`;
   apply();
@@ -266,6 +305,7 @@ async function init() {
 
 window.addEventListener('langchange', () => {
   apply();
+  renderFilters();
   render();
 });
 

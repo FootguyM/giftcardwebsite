@@ -59,7 +59,7 @@ const DICT = {
 
     'step3.name': 'Dein Name',
     'step3.email': 'Deine E-Mail-Adresse',
-    'step2.search': 'Shop suchen …',
+    'step2.search': 'Suchen …',
     'step2.none': 'Kein Shop gefunden.',
     'back': 'Zurück',
     'change': 'ändern',
@@ -67,7 +67,14 @@ const DICT = {
     'copied': 'Kopiert ✓',
     'cat.all': 'Alles', 'cat.fashion': 'Mode', 'cat.home': 'Wohnen', 'cat.tech': 'Technik',
     'cat.gaming': 'Gaming', 'cat.entertainment': 'Streaming', 'cat.books': 'Bücher',
-    'cat.beauty': 'Beauty', 'cat.food': 'Essen', 'cat.sport': 'Sport',
+    'cat.beauty': 'Beauty & Drogerie', 'cat.food': 'Essen', 'cat.sport': 'Sport',
+    'cat.apps': 'Apps', 'cat.travel': 'Reisen & Freizeit',
+    'f.allCats': 'Alle',
+    'f.allRegions': 'Alle Länder',
+    'f.region': 'Land',
+    'reg.global': '🌍 Weltweit', 'reg.de': '🇩🇪 Deutschland', 'reg.at': '🇦🇹 Österreich', 'reg.ch': '🇨🇭 Schweiz',
+    'reg.us': '🇺🇸 USA', 'reg.uk': '🇬🇧 Großbritannien', 'reg.fr': '🇫🇷 Frankreich', 'reg.es': '🇪🇸 Spanien',
+    'reg.it': '🇮🇹 Italien', 'reg.nl': '🇳🇱 Niederlande', 'reg.pl': '🇵🇱 Polen', 'reg.tr': '🇹🇷 Türkei',
 
     'err.invalid': 'Diesen Code kennen wir leider nicht. Bitte prüfe deine Eingabe.',
     'err.redeemed': 'Dieser Code wurde bereits aufgeladen.',
@@ -204,7 +211,7 @@ const DICT = {
 
     'step3.name': 'Your name',
     'step3.email': 'Your email address',
-    'step2.search': 'Search shops …',
+    'step2.search': 'Search …',
     'step2.none': 'No shop found.',
     'back': 'Back',
     'change': 'change',
@@ -212,7 +219,14 @@ const DICT = {
     'copied': 'Copied ✓',
     'cat.all': 'Everything', 'cat.fashion': 'Fashion', 'cat.home': 'Home', 'cat.tech': 'Tech',
     'cat.gaming': 'Gaming', 'cat.entertainment': 'Streaming', 'cat.books': 'Books',
-    'cat.beauty': 'Beauty', 'cat.food': 'Food', 'cat.sport': 'Sports',
+    'cat.beauty': 'Beauty & drugstore', 'cat.food': 'Food', 'cat.sport': 'Sports',
+    'cat.apps': 'Apps', 'cat.travel': 'Travel & leisure',
+    'f.allCats': 'All',
+    'f.allRegions': 'All countries',
+    'f.region': 'Country',
+    'reg.global': '🌍 Worldwide', 'reg.de': '🇩🇪 Germany', 'reg.at': '🇦🇹 Austria', 'reg.ch': '🇨🇭 Switzerland',
+    'reg.us': '🇺🇸 USA', 'reg.uk': '🇬🇧 United Kingdom', 'reg.fr': '🇫🇷 France', 'reg.es': '🇪🇸 Spain',
+    'reg.it': '🇮🇹 Italy', 'reg.nl': '🇳🇱 Netherlands', 'reg.pl': '🇵🇱 Poland', 'reg.tr': '🇹🇷 Turkey',
 
     'err.invalid': "We don't recognise this code. Please check your input.",
     'err.redeemed': 'This code has already been used.',
@@ -429,10 +443,17 @@ export function setWalletId(id) {
 export const cents = (c, currency = 'EUR', opts) => money(c / 100, currency, opts);
 export const getDisplayCur = () => displayCur;
 
+export function regionFlags(regions = []) {
+  if (regions.includes('global')) return t('reg.global');
+  const flags = regions.map((r) => t(`reg.${r}`).split(' ')[0]);
+  return flags.length > 4 ? `${flags.slice(0, 4).join(' ')} +${flags.length - 4}` : flags.join(' ');
+}
+
 export function shopTile(s, selected) {
   return `<button type="button" class="shop${selected ? ' sel' : ''}" data-id="${esc(s.id)}" role="option">
     <span class="mono" style="background:hsl(${shopHue(s.id)} 55% 42%)">${esc(s.name[0])}</span>
     <span class="sname">${esc(s.name)}</span>
     <span class="scat">${esc(t(`cat.${s.cat}`))}</span>
+    <span class="sreg">${esc(regionFlags(s.regions))}</span>
   </button>`;
 }

@@ -48,7 +48,11 @@
 
         <div class="step" id="r1">
           <h2 data-i18n="w.step1"></h2>
-          <input class="search" id="search" type="text" data-i18n-ph="step2.search" autocomplete="off">
+          <div class="filters">
+            <input class="search" id="search" type="search" data-i18n-ph="step2.search" autocomplete="off">
+            <select id="region" aria-label="Land"></select>
+          </div>
+          <div class="catchips" id="cats"></div>
           <div class="shops" id="shops" role="listbox"></div>
           <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
         </div>

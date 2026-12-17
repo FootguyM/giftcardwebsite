@@ -1,4 +1,4 @@
-import { SITE, SHOPS, DISPLAY_CURRENCIES } from '../lib/config.js';
+import { SITE, SHOPS, REGIONS, DISPLAY_CURRENCIES } from '../lib/config.js';
 
 // Wechselkurse (EZB, über frankfurter.dev) – nur zur Anzeige. Alles wird weiterhin in € gebucht.
 let cache = { at: 0, rates: null, date: null };
@@ -22,5 +22,5 @@ export default async function handler(req, res) {
   const { rates, date } = await getRates();
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
-  res.end(JSON.stringify({ ...SITE, shops: SHOPS, rates, ratesDate: date }));
+  res.end(JSON.stringify({ ...SITE, shops: SHOPS, regions: REGIONS, rates, ratesDate: date }));
 }

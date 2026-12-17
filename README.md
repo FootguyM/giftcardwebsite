@@ -79,7 +79,7 @@ Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](
 - `MAIL_FROM` = z. B. `Freiwahl <gutschein@deine-domain.de>` (Domain muss in Resend verifiziert sein)
 
 ## Anpassen
-- **Shops, Name, Lieferzeit, Mindestbetrag:** `lib/config.js`
+- **Shops (über 60, mit Ländern), Name, Lieferzeit, Mindestbetrag:** `lib/config.js` – jeder Shop hat eine Kategorie und `regions` (`global` oder Ländercodes); danach filtert die Shop-Auswahl
 - **Texte DE/EN:** `public/assets/i18n.js`
 - **Farben/Design:** Variablen oben in `public/assets/style.css`
 - **Eigene Domain:** Vercel → Settings → Domains
