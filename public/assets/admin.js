@@ -211,11 +211,6 @@ $('#wallets').addEventListener('click', async (e) => {
 });
 
 // ---- Events ----
-$('#login').addEventListener('submit', (e) => {
-  e.preventDefault();
-  $('#loginErr').textContent = '';
-  login($('#key').value.trim());
-});
 
 $('#logout').addEventListener('click', () => {
   saveKey('');

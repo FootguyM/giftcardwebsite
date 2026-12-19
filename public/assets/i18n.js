@@ -165,7 +165,7 @@ const DICT = {
     'admin.unverifyConfirm': 'Freigabe für dieses Konto entziehen? Danach kann es erst wieder auszahlen, wenn du es erneut freigibst.',
     'err.storage': 'Die Datenbank ist noch nicht eingerichtet.',
     'err.server': 'Da ist etwas schiefgelaufen. Bitte versuche es später erneut.',
-    'err.unauthorized': 'Falscher Admin-Schlüssel.',
+    'err.unauthorized': 'Dieser Admin-Link ist nicht (mehr) gültig.',
     'err.admin_not_configured': 'ADMIN_SECRET ist auf dem Server nicht gesetzt (mind. 8 Zeichen).',
     'err.notfound': 'Diesen Gutschein-Status gibt es nicht.',
     'err.voucher': 'Bitte gib den Gutscheincode oder Link ein.',
@@ -186,6 +186,7 @@ const DICT = {
 
     'admin.title': 'Admin',
     'admin.key': 'Admin-Schlüssel',
+    'admin.linkOnly': 'Der Admin-Bereich lässt sich nur über deinen persönlichen Admin-Link öffnen.',
     'admin.login': 'Anmelden',
     'admin.logout': 'Abmelden',
     'admin.copyLink': 'Admin-Link kopieren',
@@ -394,7 +395,7 @@ const DICT = {
     'admin.unverifyConfirm': 'Revoke approval for this account? It cannot cash out again until you approve it once more.',
     'err.storage': 'The database has not been set up yet.',
     'err.server': 'Something went wrong. Please try again later.',
-    'err.unauthorized': 'Wrong admin key.',
+    'err.unauthorized': 'This admin link is not valid (anymore).',
     'err.admin_not_configured': 'ADMIN_SECRET is not set on the server (min. 8 characters).',
     'err.notfound': 'This voucher status does not exist.',
     'err.voucher': 'Please enter the voucher code or link.',
@@ -415,6 +416,7 @@ const DICT = {
 
     'admin.title': 'Admin',
     'admin.key': 'Admin key',
+    'admin.linkOnly': 'The admin area can only be opened with your personal admin link.',
     'admin.login': 'Sign in',
     'admin.logout': 'Sign out',
     'admin.copyLink': 'Copy admin link',

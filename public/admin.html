@@ -21,16 +21,12 @@
   </header>
 
   <main>
-    <!-- Login -->
-    <form class="panel narrow" id="login" hidden>
-      <h2 style="font:500 28px var(--serif);margin:0 0 16px" data-i18n="admin.title"></h2>
-      <div class="field">
-        <label for="key" data-i18n="admin.key"></label>
-        <input id="key" type="password" autocomplete="current-password" required>
-      </div>
-      <button class="btn block" type="submit" data-i18n="admin.login"></button>
+    <!-- Kein Login-Formular: Zugang nur über den Admin-Link (#key=...) -->
+    <div class="panel narrow" id="login" hidden>
+      <h2 style="font:500 28px var(--serif);margin:0 0 12px" data-i18n="admin.title"></h2>
+      <p class="meta" data-i18n="admin.linkOnly"></p>
       <p class="msg err" id="loginErr"></p>
-    </form>
+    </div>
 
     <!-- Dashboard -->
     <div id="dash" hidden>
