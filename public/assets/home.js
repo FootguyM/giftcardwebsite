@@ -65,6 +65,7 @@ function renderShops() {
 }
 
 function renderBubbles() {
+  if (!$('#bubbles')) return;
   const picks = ['steam', 'amazon', 'zalando', 'spotify', 'roblox', 'ikea'];
   $('#bubbles').innerHTML = picks
     .map((id) => config.shops.find((s) => s.id === id))
