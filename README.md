@@ -51,7 +51,7 @@ git push -u origin main
 
 ### 5. Fertig – dein Admin-Link
 ```
-https://DEIN-PROJEKT.vercel.app/admin#key=DEIN_ADMIN_SECRET
+https://wahlkarte.vercel.app/admin#key=DEIN_ADMIN_SECRET
 ```
 Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in Logs geschickt. Nach dem Öffnen verschwindet er aus der Adresszeile. Behandle den Link wie ein Passwort.
 
