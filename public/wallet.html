@@ -13,7 +13,8 @@
 <body>
   <header class="top">
     <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Wahlkarte Vercel</span></a>
-    <nav><a class="account-link" href="/login" hidden></a>
+    <nav><a class="nav-payout" href="/wallet" hidden></a>
+      <a class="account-link" href="/login" hidden></a>
       <select class="cur-switch" hidden aria-label="Währung"></select>
       <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></nav>
   </header>
@@ -33,6 +34,7 @@
           <div class="big" id="balance">…</div>
           <div class="approx" id="balanceApprox"></div>
         </div>
+        <button class="pay-now" type="button" id="payNow" data-i18n="w.payNow"></button>
         <div class="giftmark" aria-hidden="true"></div>
       </section>
 
@@ -45,7 +47,7 @@
       </div>
 
       <!-- Gutschein holen -->
-      <section class="panel" id="tab-redeem">
+      <section class="panel" id="tab-redeem" style="scroll-margin-top:12px">
         <div id="r-empty" hidden><p class="meta" id="r-emptyText"></p></div>
 
         <div class="step" id="r1">

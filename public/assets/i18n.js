@@ -1,6 +1,8 @@
 // Übersetzungen DE / EN
 const DICT = {
   de: {
+    'nav.payout': 'Auszahlen',
+    'w.payNow': 'Jetzt auszahlen',
     'cat.cards': 'Gutscheinkarten', 'cat.payout': 'Auszahlung',
     'w.step3Payout': 'Wohin sollen wir das Geld schicken?',
     'status.titlePayout': 'Deine Auszahlung',
@@ -75,7 +77,7 @@ const DICT = {
     'top.label': 'Gutscheincode aufladen',
     'top.btn': 'Aufladen',
     'top.hasWallet': 'Dein Guthaben',
-    'top.open': 'Konto öffnen',
+    'top.open': 'Auszahlen',
     'top.newHint': 'Beim ersten Aufladen wird automatisch dein persönliches Guthabenkonto erstellt.',
     'how.title': "So funktioniert's",
     'how.1t': 'Code aufladen',
@@ -92,7 +94,7 @@ const DICT = {
     'w.linkHint': 'Speichere diesen Link – damit kommst du von jedem Gerät an dein Guthaben. Wer den Link hat, kann das Guthaben nutzen.',
     'w.toppedUp': '{amount} aufgeladen! 🎉',
     'w.newWallet': 'Dein Guthabenkonto wurde erstellt. Speichere dir unten den Konto-Link.',
-    'w.tabRedeem': 'Gutschein holen',
+    'w.tabRedeem': 'Auszahlen',
     'w.tabTopup': 'Aufladen',
     'w.tabHistory': 'Verlauf',
     'w.step1': 'Was möchtest du?',
@@ -219,6 +221,8 @@ const DICT = {
     'admin.openWallet': 'Öffnen',
   },
   en: {
+    'nav.payout': 'Cash out',
+    'w.payNow': 'Cash out now',
     'cat.cards': 'Gift cards', 'cat.payout': 'Payout',
     'w.step3Payout': 'Where should we send the money?',
     'status.titlePayout': 'Your payout',
@@ -293,7 +297,7 @@ const DICT = {
     'top.label': 'Top up a voucher code',
     'top.btn': 'Top up',
     'top.hasWallet': 'Your balance',
-    'top.open': 'Open account',
+    'top.open': 'Cash out',
     'top.newHint': 'Your personal balance account is created automatically the first time you top up.',
     'how.title': 'How it works',
     'how.1t': 'Top up a code',
@@ -310,7 +314,7 @@ const DICT = {
     'w.linkHint': 'Save this link – it gives you access to your balance from any device. Anyone with the link can use the balance.',
     'w.toppedUp': '{amount} added! 🎉',
     'w.newWallet': 'Your balance account has been created. Save your account link below.',
-    'w.tabRedeem': 'Get a voucher',
+    'w.tabRedeem': 'Cash out',
     'w.tabTopup': 'Top up',
     'w.tabHistory': 'History',
     'w.step1': 'What would you like?',
@@ -583,7 +587,11 @@ export function regionFlags(regions = []) {
 
 export function shopTile(s, selected) {
   return `<button type="button" class="shop${selected ? ' sel' : ''}" data-id="${esc(s.id)}" role="option">
-    <span class="mono" style="background:hsl(${shopHue(s.id)} 55% 42%)">${esc(s.name[0])}</span>
+    <span class="mono${s.domain ? ' has-logo' : ''}" style="background:hsl(${shopHue(s.id)} 55% 42%)">${esc(s.name[0])}${
+      s.domain
+        ? `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(s.domain)}&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-logo');this.remove()">`
+        : ''
+    }</span>
     <span class="sname">${esc(s.name)}</span>
     <span class="scat">${esc(t(`cat.${s.cat}`))}</span>
     <span class="sreg">${esc(regionFlags(s.regions))}</span>
@@ -599,6 +607,12 @@ export function getMe() {
 
 export async function initAccountNav() {
   const user = await getMe();
+  const hasWallet = Boolean(user || getWalletId());
+  document.body.classList.toggle('has-wallet', hasWallet);
+  document.querySelectorAll('.nav-payout').forEach((a) => {
+    a.hidden = !hasWallet;
+    a.textContent = t('nav.payout');
+  });
   document.querySelectorAll('.account-link').forEach((a) => {
     a.hidden = false;
     a.href = user ? '/wallet' : '/login';

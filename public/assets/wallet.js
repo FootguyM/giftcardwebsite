@@ -288,6 +288,23 @@ $('#tab-topup').addEventListener('submit', async (e) => {
 
 $('#copyWallet').addEventListener('click', (e) => copyText($('#walletUrl').value, e.target));
 $('#logoutBtn').addEventListener('click', logout);
+function openPayout() {
+  showTab('redeem');
+  if ($('#r1').hidden && $('#r2').hidden && $('#r3').hidden) go(1);
+  $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.querySelectorAll('.nav-payout').forEach((a) =>
+  a.addEventListener('click', (e) => {
+    if (!state.wallet) return;
+    e.preventDefault();
+    openPayout();
+  }),
+);
+$('#payNow').addEventListener('click', () => {
+  showTab('redeem');
+  if ($('#r1').hidden && $('#r2').hidden && $('#r3').hidden) go(1);
+  $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 $('#forget').addEventListener('click', () => {
   if (!confirm(t('w.forgetConfirm'))) return;
   setWalletId('');
@@ -337,6 +354,18 @@ async function init() {
     await load();
     $('#app').hidden = false;
     renderAccountBoxes();
+    document.body.classList.add('has-wallet');
+    document.querySelectorAll('.nav-payout').forEach((a) => (a.hidden = false));
+    const pre = state.config.shops.find((x) => x.id === params.get('shop'));
+    if (pre && state.wallet.balance >= minCents()) {
+      state.shop = pre;
+      renderShops();
+      renderSummary();
+      go(2);
+      setTimeout(() => $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    } else if (location.hash === '#auszahlen') {
+      setTimeout(() => $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    }
     const welcome = params.get('welcome');
     if (welcome && user) {
       let msg = t(welcome === 'register' ? 'auth.welcomeRegister' : 'auth.welcomeLogin', { name: user.name });

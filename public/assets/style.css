@@ -387,3 +387,27 @@ main.wallet .tabs button { flex: 1; white-space: nowrap; padding: 9px 6px; }
 .payout-to { font-size: 14px; margin-top: 4px; }
 .payout-to b { font-family: var(--mono); }
 .shops.all { max-height: none; overflow: visible; }
+
+/* Anbieter-Symbole auf den Kacheln */
+.shop .mono { position: relative; overflow: hidden; }
+.shop .mono.has-logo { background: #fff !important; border: 1px solid var(--line); color: transparent; }
+.shop .mono img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
+
+/* Auszahlen gut sichtbar */
+.top nav a.nav-payout { background: var(--accent); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
+.top nav a.nav-payout:hover { background: #a93520; color: #fff; }
+.top nav a.nav-payout[hidden] { display: none !important; }
+.wallet-chip .go { background: var(--accent); color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 700; }
+.wallet-chip .go::after { content: ' →'; }
+.balance-card { align-items: center; }
+.balance-card .pay-now { position: relative; z-index: 1; background: #fff; color: var(--accent); border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.balance-card .pay-now:hover { background: var(--paper); }
+@media (max-width: 760px) {
+  .top nav a.nav-payout { display: inline-block !important; }
+}
+@media (max-width: 430px) {
+  body.has-wallet .top nav a.account-link { display: none !important; }
+  .top nav a.nav-payout { padding: 5px 11px; font-size: 13px; }
+  .balance-card { flex-wrap: wrap; gap: 14px; }
+}
+body.has-wallet .top nav a.nav-wallet { display: none !important; }

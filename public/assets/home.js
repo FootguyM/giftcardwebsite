@@ -30,7 +30,7 @@ async function showWallet() {
     const w = await api(`/api/wallet?id=${id}`);
     walletBalance = w.balance;
     renderChip();
-    $('#walletChip').href = `/wallet?id=${id}`;
+    $('#walletChip').href = `/wallet?id=${id}#auszahlen`;
     $('#walletChip').hidden = false;
   } catch (e) {
     if (e.code === 'nowallet' || e.code === 'login' || e.code === 'forbidden') setWalletId('');
@@ -154,7 +154,12 @@ $('#cats').addEventListener('click', (e) => {
 });
 // Klick auf einen Shop: zur Code-Eingabe
 $('#shopGrid').addEventListener('click', (e) => {
-  if (!e.target.closest('.shop')) return;
+  const tile = e.target.closest('.shop');
+  if (!tile) return;
+  if (walletBalance !== null) {
+    location.href = `/wallet?shop=${encodeURIComponent(tile.dataset.id)}`;
+    return;
+  }
   $('#code').scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(() => $('#code').focus({ preventScroll: true }), 400);
 });
