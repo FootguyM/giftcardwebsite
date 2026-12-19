@@ -51,7 +51,7 @@ git push -u origin main
 
 ### 5. Fertig – dein Admin-Link
 ```
-https://wahlkarte.vercel.app/admin#key=DEIN_ADMIN_SECRET
+https://wahlkartee.vercel.app/admin#key=DEIN_ADMIN_SECRET
 ```
 Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in Logs geschickt. Nach dem Öffnen verschwindet er aus der Adresszeile. Behandle den Link wie ein Passwort.
 
@@ -91,6 +91,7 @@ Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](
 - **Texte DE/EN:** `public/assets/i18n.js`
 - **Farben/Design:** Variablen oben in `public/assets/style.css`
 - **Eigene Domain:** Vercel → Settings → Domains
+- **Adresse:** Die Seite läuft unter `wahlkartee.vercel.app`. Die alten Adressen (`wahlkarte`, `wunschschein`, `giftcardwebsite`.vercel.app) sind in `middleware.js` abgeschaltet und zeigen nur „nicht mehr verfügbar“. Sie bleiben trotzdem am Projekt, damit niemand anderes die Namen übernehmen kann.
 
 ## Lokal testen
 ```bash
