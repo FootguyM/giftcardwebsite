@@ -7,7 +7,8 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#0a8f6c">
+  <meta name="theme-color" content="#f3f0e8">
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -27,12 +28,9 @@
       <p class="msg ok" id="flash"></p>
 
       <section class="balance-card">
-        <div>
-          <p class="kicker" style="color:rgba(255,255,255,.8)" data-i18n="w.available"></p>
-          <div class="big" id="balance">…</div>
-          <div class="approx" id="balanceApprox"></div>
-        </div>
-        <div class="giftmark" aria-hidden="true"></div>
+        <div class="bc-label" data-i18n="w.available"></div>
+        <div class="big" id="balance">…</div>
+        <div class="approx" id="balanceApprox"></div>
       </section>
 
       <p class="meta cur-note" id="curNote" hidden></p>
@@ -53,7 +51,7 @@
             <input class="search" id="search" type="search" data-i18n-ph="step2.search" autocomplete="off">
             <select id="region" aria-label="Land"></select>
           </div>
-          <div class="catchips" id="cats"></div>
+          <div class="cattabs" id="cats"></div>
           <div class="shops" id="shops" role="listbox"></div>
           <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
         </div>

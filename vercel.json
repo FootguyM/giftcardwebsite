@@ -27,29 +27,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "wunschschein.vercel.app"
-        }
-      ],
-      "destination": "https://wahlkarte.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "giftcardwebsite.vercel.app"
-        }
-      ],
-      "destination": "https://wahlkarte.vercel.app/:path*",
-      "permanent": true
-    }
   ]
 }

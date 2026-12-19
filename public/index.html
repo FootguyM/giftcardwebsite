@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wahlkarte</title>
-  <meta name="description" content="Wahlkarte – ein Guthaben, über 60 Shops. Code aufladen und Gutscheine frei wählen.">
-  <meta name="theme-color" content="#0a8f6c">
+  <title>Wahlkarte einlösen</title>
+  <meta name="description" content="Wahlkarte einlösen: Code eingeben, Guthaben behalten und bei über 60 Shops in Gutscheine tauschen.">
+  <meta name="theme-color" content="#f3f0e8">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body class="home">
@@ -23,72 +25,64 @@
   </header>
 
   <main>
-    <!-- Hero mit Code-Eingabe -->
     <section class="hero">
       <div class="hero-text">
-        <p class="kicker" data-i18n="hero.kicker"></p>
-        <h1 data-i18n-html="hero.title"></h1>
+        <h1 data-i18n="hero.title"></h1>
         <p class="lead" data-i18n="hero.sub"></p>
 
-        <div class="panel redeem-box">
-          <a class="wallet-chip" id="walletChip" href="/wallet" hidden>
-            <span><small data-i18n="top.hasWallet"></small><b id="chipBalance">…</b> <small class="approx-sm" id="chipApprox"></small></span>
-            <span class="go" data-i18n="top.open"></span>
-          </a>
-          <form id="topup" novalidate>
-            <label for="code" data-i18n="top.label"></label>
-            <div class="code-row">
-              <input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" required>
-              <button class="btn accent" type="submit" data-i18n="top.btn"></button>
-            </div>
-            <p class="msg err" id="err"></p>
-            <p class="meta small" id="newHint" data-i18n="top.newHint"></p>
-          </form>
-        </div>
+        <a class="wallet-chip" id="walletChip" href="/wallet" hidden>
+          <span><span data-i18n="top.hasWallet"></span>: <b id="chipBalance">…</b> <span class="approx-sm" id="chipApprox"></span></span>
+          <span class="go" data-i18n="top.open"></span>
+        </a>
 
-        <ul class="trust">
-          <li data-i18n="trust.1"></li>
-          <li data-i18n="trust.2"></li>
-          <li data-i18n="trust.3"></li>
-        </ul>
+        <form id="topup" class="redeem-box" novalidate>
+          <label for="code" data-i18n="top.label"></label>
+          <div class="code-row">
+            <input id="code" class="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="16" required>
+            <button class="btn" type="submit" data-i18n="top.btn"></button>
+          </div>
+          <p class="msg err" id="err"></p>
+          <p class="note" id="newHint" data-i18n="top.newHint"></p>
+        </form>
+
+        <p class="facts" data-i18n="facts"></p>
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-        <div class="wk-card">
-          <div class="wk-card-top"><span class="brand-mark light"></span><span class="site-name">Wahlkarte</span></div>
-          <div class="wk-card-value" id="artValue">50 €</div>
-          <div class="wk-card-code">XXXX-XXXX-XXXX</div>
+      <!-- Rückseite der Karte, damit man weiß, wo der Code steht -->
+      <figure class="card-back" aria-hidden="true">
+        <div class="cb-stripe"></div>
+        <div class="cb-body">
+          <div class="cb-row"><span class="cb-label">Wahlkarte</span><span class="cb-label" id="artValue">50 €</span></div>
+          <div class="cb-code"><span class="cb-small" data-i18n="card.code"></span><span class="cb-digits">K7QM-4HTX-9WRB</span></div>
+          <div class="cb-fine" data-i18n="card.fine"></div>
         </div>
-        <div class="bubbles" id="bubbles"></div>
-      </div>
+        <figcaption data-i18n="card.caption"></figcaption>
+      </figure>
     </section>
 
-    <!-- Shops -->
     <section class="section" id="shops">
       <div class="section-head">
         <h2 data-i18n="shops.title"></h2>
-        <p class="lead small" id="shopsSub"></p>
+        <p id="shopsSub"></p>
       </div>
       <div class="filters">
         <input class="search" id="search" type="search" data-i18n-ph="step2.search" autocomplete="off">
         <select id="region" aria-label="Land"></select>
       </div>
-      <div class="catchips" id="cats"></div>
+      <div class="cattabs" id="cats"></div>
       <div class="shops browse" id="shopGrid"></div>
       <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
     </section>
 
-    <!-- So funktioniert's -->
     <section class="section" id="how">
       <div class="section-head"><h2 data-i18n="how.title"></h2></div>
       <ol class="steps">
-        <li><span class="num">1</span><h3 data-i18n="how.1t"></h3><p data-i18n="how.1d"></p></li>
-        <li><span class="num">2</span><h3 data-i18n="how.2t"></h3><p data-i18n="how.2d"></p></li>
-        <li><span class="num">3</span><h3 data-i18n="how.3t"></h3><p data-i18n="how.3d"></p></li>
+        <li><h3 data-i18n="how.1t"></h3><p data-i18n="how.1d"></p></li>
+        <li><h3 data-i18n="how.2t"></h3><p data-i18n="how.2d"></p></li>
+        <li><h3 data-i18n="how.3t"></h3><p data-i18n="how.3d"></p></li>
       </ol>
     </section>
 
-    <!-- FAQ -->
     <section class="section" id="faq">
       <div class="section-head"><h2 data-i18n="faq.title"></h2></div>
       <div class="faq">
@@ -103,8 +97,8 @@
   </main>
 
   <footer class="site-footer">
-    <div><span class="brand-mark"></span> <b class="site-name">Wahlkarte</b></div>
-    <p data-i18n="footer"></p>
+    <span class="site-name">Wahlkarte</span>
+    <span data-i18n="footer"></span>
   </footer>
 
   <script type="module" src="/assets/home.js"></script>

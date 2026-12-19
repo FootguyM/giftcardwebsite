@@ -9,7 +9,7 @@ const isUrl = (s) => /^https?:\/\/\S+$/i.test(s);
 
 function render() {
   if (error) {
-    box.innerHTML = `<h2 style="font:500 26px var(--serif);margin:0 0 8px">${esc(t('status.title'))}</h2><p class="msg err">${esc(errText(error))}</p>`;
+    box.innerHTML = `<h2 style="font:600 26px var(--serif);margin:0 0 8px">${esc(t('status.title'))}</h2><p class="msg err">${esc(errText(error))}</p>`;
     return;
   }
   if (!data) return;
@@ -35,7 +35,7 @@ function render() {
 
   box.innerHTML = `
     <p class="kicker">${esc(t('status.title'))}</p>
-    <h2 style="font:500 32px/1.1 var(--serif);margin:0 0 4px">${esc(data.shopName)} · ${esc(money(data.value, data.currency))}</h2>
+    <h2 style="font:600 32px/1.1 var(--serif);margin:0 0 4px">${esc(data.shopName)} · ${esc(money(data.value, data.currency))}</h2>
     <p class="meta" style="margin:0 0 24px">${esc(t('status.redeemedOn', { date: fmtDate(data.createdAt) }))}</p>
     <div class="timeline">
       <div class="bar" style="width:${active === 3 ? 'calc(100% - 28px)' : 'calc(50% - 14px)'}"></div>
