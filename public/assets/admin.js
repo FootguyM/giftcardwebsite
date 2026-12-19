@@ -114,7 +114,7 @@ function renderReds() {
         <div class="red-head">
           <div>
             <div class="red-title">${esc(r.shopName)} · ${esc(money(r.value, r.currency))}</div>
-            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1" target="_blank">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
+            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
             <div class="red-sub">${esc(when)} · <a href="/status?id=${r.id}" target="_blank">${esc(t('admin.statusPage'))}</a></div>
           </div>
           ${pill}
@@ -154,7 +154,7 @@ function renderCodes() {
 
 function renderWallets() {
   if (!wallets.length) {
-    $('#wallets').innerHTML = `<tr><td colspan="4" class="empty">${esc(t('admin.empty'))}</td></tr>`;
+    $('#wallets').innerHTML = `<tr><td colspan="5" class="empty">${esc(t('admin.empty'))}</td></tr>`;
     return;
   }
   $('#wallets').innerHTML = [...wallets]
@@ -162,13 +162,29 @@ function renderWallets() {
     .map(
       (w) => `<tr>
         <td class="code">${esc(w.id.slice(0, 8))}…</td>
+        <td>${w.owner ? `${esc(w.owner.name)}<br><a href="mailto:${esc(w.owner.email)}" class="meta">${esc(w.owner.email)}</a>` : `<span class="meta">${esc(t('admin.noOwner'))}</span>`}</td>
         <td><b>${esc(cents(w.balance))}</b></td>
         <td style="white-space:nowrap">${esc(fmtDate(w.createdAt, { dateStyle: 'short' }))}</td>
-        <td style="text-align:right"><a class="btn small ghost" href="/wallet?id=${w.id}&view=1" target="_blank">${esc(t('admin.openWallet'))}</a></td>
+        <td style="text-align:right;white-space:nowrap">
+          ${w.owner ? `<button class="btn small ghost" data-reset="${w.owner.id}" data-email="${esc(w.owner.email)}">${esc(t('admin.resetPw'))}</button>` : ''}
+          <a class="btn small ghost" href="/wallet?id=${w.id}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${esc(t('admin.openWallet'))}</a>
+        </td>
       </tr>`,
     )
     .join('');
 }
+
+$('#wallets').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-reset]');
+  if (!b) return;
+  if (!confirm(t('admin.resetConfirm', { email: b.dataset.email }))) return;
+  try {
+    const r = await api('/api/admin/wallets', { method: 'POST', key, body: { action: 'resetPassword', userId: b.dataset.reset } });
+    alert(t('admin.resetDone', { email: r.email, password: r.password }));
+  } catch (err) {
+    alert(errText(err));
+  }
+});
 
 // ---- Events ----
 $('#login').addEventListener('submit', (e) => {

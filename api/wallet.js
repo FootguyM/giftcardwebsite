@@ -1,10 +1,12 @@
 import { cmd } from '../lib/redis.js';
-import { handler, send, query } from '../lib/http.js';
+import { handler, send, query, isAdmin } from '../lib/http.js';
+import { assertWalletAccess } from '../lib/auth.js';
 import { loadWallet, balance } from '../lib/wallet.js';
 import { SITE } from '../lib/config.js';
 
 export default handler(['GET'], async (req, res) => {
   const w = await loadWallet(query(req).id);
+  const { owner } = await assertWalletAccess(req, w.id, { isAdmin: isAdmin(req) });
   const [bal, rawLog] = await Promise.all([balance(w.id), cmd('LRANGE', `wlog:${w.id}`, 0, 199)]);
   const events = rawLog.map((e) => JSON.parse(e));
 
@@ -24,6 +26,7 @@ export default handler(['GET'], async (req, res) => {
     balance: bal,
     currency: SITE.currency,
     minAmount: SITE.minAmount,
+    owned: Boolean(owner),
     events,
     redemptions,
   });

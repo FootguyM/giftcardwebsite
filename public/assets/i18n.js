@@ -1,27 +1,46 @@
 // Übersetzungen DE / EN
 const DICT = {
   de: {
-    'reg.worldwide': 'weltweit',
-    'reg.tr': 'Türkei',
-    'reg.pl': 'Polen',
-    'reg.nl': 'Niederlande',
-    'reg.es': 'Spanien',
-    'reg.fr': 'Frankreich',
-    'reg.uk': 'Großbritannien',
-    'reg.ch': 'Schweiz',
-    'reg.at': 'Österreich',
-    'reg.de': 'Deutschland',
-    'card.caption': 'Der Code steht auf der Rückseite deiner Karte.',
-    'card.fine': 'Einlösbar auf wahlkarte.vercel.app · ohne Ablaufdatum',
-    'card.code': 'Code',
-    'facts': 'Kein Ablaufdatum · ab 5 € aufteilbar · Gutschein innerhalb von {days} Tagen',
+    'nav.login': 'Anmelden',
+    'nav.account': 'Mein Konto',
+    'auth.login': 'Anmelden',
+    'auth.register': 'Konto erstellen',
+    'auth.loginBtn': 'Anmelden',
+    'auth.registerBtn': 'Konto erstellen',
+    'auth.loginIntro': 'Melde dich an, um dein Guthaben auf jedem Gerät zu sehen.',
+    'auth.registerIntro': 'Mit einem Konto ist dein Guthaben sicher und von jedem Gerät erreichbar. Guthaben, das du auf diesem Gerät schon aufgeladen hast, wird übernommen.',
+    'auth.email': 'E-Mail-Adresse',
+    'auth.password': 'Passwort',
+    'auth.pwHint': 'Mindestens 8 Zeichen.',
+    'auth.forgot': 'Passwort vergessen? Wende dich an die Person, von der du die Karte hast – sie kann dir ein neues Passwort geben.',
+    'auth.loggedIn': 'Angemeldet als {name} ({email})',
+    'auth.logout': 'Abmelden',
+    'auth.welcomeLogin': 'Willkommen zurück, {name}!',
+    'auth.welcomeRegister': 'Dein Konto ist erstellt, {name}. Dein Guthaben ist jetzt gesichert.',
+    'auth.merged': '{amount} von diesem Gerät wurden auf dein Konto übertragen.',
+    'auth.ctaTitle': 'Guthaben mit einem Konto sichern',
+    'auth.ctaText': 'Mit E-Mail und Passwort kommst du von jedem Gerät an dein Guthaben – ganz ohne Konto-Link.',
+    'auth.ctaBtn': 'Konto erstellen',
+    'auth.ctaLogin': 'Ich habe schon ein Konto',
+    'w.evTransfer': 'Übertrag von einem Gerät',
+    'w.evTransferOut': 'Übertragen auf dein Konto',
+    'err.login': 'Bitte melde dich an.',
+    'err.forbidden': 'Dieses Guthaben gehört zu einem anderen Konto.',
+    'err.credentials': 'E-Mail oder Passwort stimmt nicht.',
+    'err.exists': 'Für diese E-Mail gibt es schon ein Konto. Bitte melde dich an.',
+    'err.password': 'Das Passwort braucht mindestens 8 Zeichen.',
+    'admin.owner': 'Inhaber',
+    'admin.noOwner': 'ohne Konto',
+    'admin.resetPw': 'Passwort zurücksetzen',
+    'admin.resetConfirm': 'Neues Passwort für {email} erzeugen? Das alte gilt dann nicht mehr.',
+    'admin.resetDone': 'Neues Passwort für {email}:\n\n{password}\n\nGib es der Person weiter.',
     'nav.shops': 'Shops',
     'nav.faq': 'Fragen',
     'trust.1': 'Kein Ablaufdatum',
     'trust.2': 'Frei aufteilbar ab 5 €',
     'trust.3': 'Gutschein in max. {days} Tagen',
-    'shops.title': 'Wo du einlösen kannst',
-    'shops.sub': '{n} Shops. Die Kürzel zeigen, in welchen Ländern ein Gutschein gilt.',
+    'shops.title': 'Hier kannst du einlösen',
+    'shops.sub': '{n} Gutscheine aus Deutschland, Europa, USA und weltweit.',
     'faq.title': 'Häufige Fragen',
     'faq.1q': 'Wie lange dauert es, bis mein Gutschein da ist?',
     'faq.1a': 'Höchstens {days} Tage nach dem Einlösen. Du siehst den Stand jederzeit in deinem Verlauf und auf der Status-Seite.',
@@ -30,21 +49,21 @@ const DICT = {
     'faq.3q': 'Kann ich mein Guthaben auf mehrere Shops aufteilen?',
     'faq.3a': 'Ja. Du wählst bei jeder Einlösung Shop und Betrag (ab 5 €) – der Rest bleibt für später.',
     'faq.4q': 'Brauche ich ein Benutzerkonto?',
-    'faq.4a': 'Nein. Beim ersten Aufladen bekommst du automatisch einen persönlichen Konto-Link. Speichere ihn gut – damit kommst du von jedem Gerät an dein Guthaben.',
+    'faq.4a': 'Nein, aber es lohnt sich. Ohne Konto bekommst du beim ersten Aufladen einen persönlichen Konto-Link. Mit einem Konto (E-Mail und Passwort) kommst du von jedem Gerät an dein Guthaben, ganz ohne Link.',
     'faq.5q': 'Was ist, wenn ich meinen Konto-Link verliere?',
-    'faq.5a': 'Auf dem Gerät, mit dem du aufgeladen hast, findest du dein Guthaben unter „Mein Guthaben". Sonst wende dich an die Person, von der du den Code hast.',
+    'faq.5a': 'Mit einem Konto meldest du dich einfach an. Ohne Konto findest du dein Guthaben auf dem Gerät, mit dem du aufgeladen hast, unter „Mein Guthaben" – erstelle dort am besten gleich ein Konto.',
     'faq.6q': 'In welchen Ländern kann ich die Gutscheine nutzen?',
-    'faq.6a': 'Das hängt vom Shop ab. In der Liste steht bei jedem Shop, in welchen Ländern der Gutschein gilt („weltweit" oder Länderkürzel wie DE, AT, US).',
+    'faq.6a': 'Das hängt vom Shop ab. Die Flaggen auf jeder Shop-Kachel zeigen, wo der Gutschein einlösbar ist; 🌍 heißt weltweit.',
     'nav.wallet': 'Mein Guthaben',
     'nav.how': "So geht's",
     'hero.kicker': 'Die Gutscheinkarte mit freier Wahl',
-    'hero.title': 'Wahlkarte einlösen',
-    'hero.sub': 'Gib den Code von der Rückseite deiner Karte ein. Das Guthaben landet auf deinem Konto, und du tauschst es bei einem von {n} Shops gegen einen Gutschein – ganz oder in Teilen, jetzt oder später.',
-    'top.label': 'Code',
-    'top.btn': 'Einlösen',
+    'hero.title': 'Ein Guthaben.<br><em>Über {n} Shops.</em>',
+    'hero.sub': 'Lade deinen Code auf und entscheide selbst, wo du ihn einlöst – Gaming, Mode, Streaming und mehr. Auch aufgeteilt auf mehrere Shops.',
+    'top.label': 'Gutscheincode aufladen',
+    'top.btn': 'Aufladen',
     'top.hasWallet': 'Dein Guthaben',
     'top.open': 'Konto öffnen',
-    'top.newHint': 'Beim ersten Einlösen bekommst du ein Guthabenkonto – ohne Anmeldung.',
+    'top.newHint': 'Beim ersten Aufladen wird automatisch dein persönliches Guthabenkonto erstellt.',
     'how.title': "So funktioniert's",
     'how.1t': 'Code aufladen',
     'how.1d': 'Gib den Code von deiner Karte ein. Der Betrag landet auf deinem Wahlkarte-Guthaben – mehrere Codes addieren sich.',
@@ -52,13 +71,13 @@ const DICT = {
     'how.2d': 'Lass das Guthaben stehen, so lange du willst – es verfällt nicht.',
     'how.3t': 'Gutscheine wählen',
     'how.3d': 'Tausche beliebige Beträge gegen Shop-Gutscheine. Sie kommen innerhalb von bis zu {days} Tagen.',
-    'footer': 'Fragen zu deinem Code? Wende dich an die Person, von der du die Karte hast.',
+    'footer': '© 2026 Wahlkarte · Fragen zu deinem Code? Wende dich an die Person, von der du ihn bekommen hast.',
 
     'w.title': 'Dein Guthaben',
     'w.available': 'Verfügbar',
     'w.link': 'Dein Konto-Link',
     'w.linkHint': 'Speichere diesen Link – damit kommst du von jedem Gerät an dein Guthaben. Wer den Link hat, kann das Guthaben nutzen.',
-    'w.toppedUp': '{amount} gutgeschrieben.',
+    'w.toppedUp': '{amount} aufgeladen! 🎉',
     'w.newWallet': 'Dein Guthabenkonto wurde erstellt. Speichere dir unten den Konto-Link.',
     'w.tabRedeem': 'Gutschein holen',
     'w.tabTopup': 'Aufladen',
@@ -106,9 +125,9 @@ const DICT = {
     'f.allCats': 'Alle',
     'f.allRegions': 'Alle Länder',
     'f.region': 'Land',
-    'reg.global': 'Weltweit', 'reg.de': 'Deutschland', 'reg.at': 'Österreich', 'reg.ch': 'Schweiz',
-    'reg.us': 'USA', 'reg.uk': 'Großbritannien', 'reg.fr': 'Frankreich', 'reg.es': 'Spanien',
-    'reg.it': 'Italien', 'reg.nl': 'Niederlande', 'reg.pl': 'Polen', 'reg.tr': 'Türkei',
+    'reg.global': '🌍 Weltweit', 'reg.de': '🇩🇪 Deutschland', 'reg.at': '🇦🇹 Österreich', 'reg.ch': '🇨🇭 Schweiz',
+    'reg.us': '🇺🇸 USA', 'reg.uk': '🇬🇧 Großbritannien', 'reg.fr': '🇫🇷 Frankreich', 'reg.es': '🇪🇸 Spanien',
+    'reg.it': '🇮🇹 Italien', 'reg.nl': '🇳🇱 Niederlande', 'reg.pl': '🇵🇱 Polen', 'reg.tr': '🇹🇷 Türkei',
 
     'err.invalid': 'Diesen Code kennen wir leider nicht. Bitte prüfe deine Eingabe.',
     'err.redeemed': 'Dieser Code wurde bereits aufgeladen.',
@@ -187,27 +206,46 @@ const DICT = {
     'admin.openWallet': 'Öffnen',
   },
   en: {
-    'reg.worldwide': 'worldwide',
-    'reg.tr': 'Turkey',
-    'reg.pl': 'Poland',
-    'reg.nl': 'Netherlands',
-    'reg.es': 'Spain',
-    'reg.fr': 'France',
-    'reg.uk': 'United Kingdom',
-    'reg.ch': 'Switzerland',
-    'reg.at': 'Austria',
-    'reg.de': 'Germany',
-    'card.caption': 'The code is on the back of your card.',
-    'card.fine': 'Redeem at wahlkarte.vercel.app · no expiry date',
-    'card.code': 'Code',
-    'facts': 'No expiry date · split from €5 · voucher within {days} days',
+    'nav.login': 'Sign in',
+    'nav.account': 'My account',
+    'auth.login': 'Sign in',
+    'auth.register': 'Create account',
+    'auth.loginBtn': 'Sign in',
+    'auth.registerBtn': 'Create account',
+    'auth.loginIntro': 'Sign in to see your balance on any device.',
+    'auth.registerIntro': 'With an account your balance is safe and available on any device. Balance you already topped up on this device is carried over.',
+    'auth.email': 'Email address',
+    'auth.password': 'Password',
+    'auth.pwHint': 'At least 8 characters.',
+    'auth.forgot': 'Forgot your password? Contact the person who gave you the card – they can give you a new one.',
+    'auth.loggedIn': 'Signed in as {name} ({email})',
+    'auth.logout': 'Sign out',
+    'auth.welcomeLogin': 'Welcome back, {name}!',
+    'auth.welcomeRegister': 'Your account has been created, {name}. Your balance is now secured.',
+    'auth.merged': '{amount} from this device was moved to your account.',
+    'auth.ctaTitle': 'Secure your balance with an account',
+    'auth.ctaText': 'With email and password you can reach your balance from any device – no account link needed.',
+    'auth.ctaBtn': 'Create account',
+    'auth.ctaLogin': 'I already have an account',
+    'w.evTransfer': 'Transfer from a device',
+    'w.evTransferOut': 'Moved to your account',
+    'err.login': 'Please sign in.',
+    'err.forbidden': 'This balance belongs to another account.',
+    'err.credentials': 'Email or password is incorrect.',
+    'err.exists': 'There is already an account for this email. Please sign in.',
+    'err.password': 'The password needs at least 8 characters.',
+    'admin.owner': 'Owner',
+    'admin.noOwner': 'no account',
+    'admin.resetPw': 'Reset password',
+    'admin.resetConfirm': 'Create a new password for {email}? The old one will stop working.',
+    'admin.resetDone': 'New password for {email}:\n\n{password}\n\nPass it on to the person.',
     'nav.shops': 'Shops',
     'nav.faq': 'FAQ',
     'trust.1': 'No expiry date',
     'trust.2': 'Split freely from €5',
     'trust.3': 'Voucher within {days} days',
     'shops.title': 'Where you can spend it',
-    'shops.sub': '{n} shops. The codes show in which countries a voucher is valid.',
+    'shops.sub': '{n} vouchers from Germany, Europe, the US and worldwide.',
     'faq.title': 'Frequently asked questions',
     'faq.1q': 'How long until my voucher arrives?',
     'faq.1a': 'At most {days} days after redeeming. You can check the status any time in your history and on the status page.',
@@ -215,22 +253,22 @@ const DICT = {
     'faq.2a': 'No. Your balance stays in your account until you use it.',
     'faq.3q': 'Can I split my balance across several shops?',
     'faq.3a': 'Yes. Each time you redeem you choose the shop and the amount (from €5) – the rest stays for later.',
-    'faq.4q': 'Do I need to register?',
-    'faq.4a': 'No. The first time you top up you automatically get a personal account link. Keep it safe – it gives you access to your balance from any device.',
+    'faq.4q': 'Do I need an account?',
+    'faq.4a': 'No, but it helps. Without an account you get a personal account link the first time you top up. With an account (email and password) you can reach your balance from any device, no link needed.',
     'faq.5q': 'What if I lose my account link?',
-    'faq.5a': 'On the device you topped up with, your balance is under "My balance". Otherwise contact the person who gave you the code.',
+    'faq.5a': 'With an account, just sign in. Without one, your balance is on the device you topped up with under "My balance" – best create an account there right away.',
     'faq.6q': 'In which countries can I use the vouchers?',
-    'faq.6a': 'That depends on the shop. The list shows for each shop where the voucher is valid ("worldwide" or country codes like DE, AT, US).',
+    'faq.6a': 'That depends on the shop. The flags on each shop tile show where the voucher can be used; 🌍 means worldwide.',
     'nav.wallet': 'My balance',
     'nav.how': 'How it works',
     'hero.kicker': 'The gift card you choose yourself',
-    'hero.title': 'Redeem your Wahlkarte',
-    'hero.sub': 'Enter the code from the back of your card. The balance goes to your account, and you swap it for a voucher at one of {n} shops – all at once or in parts, now or later.',
-    'top.label': 'Code',
-    'top.btn': 'Redeem',
+    'hero.title': 'One balance.<br><em>Over {n} shops.</em>',
+    'hero.sub': 'Top up your code and decide where to spend it – gaming, fashion, streaming and more. Split it across several shops if you like.',
+    'top.label': 'Top up a voucher code',
+    'top.btn': 'Top up',
     'top.hasWallet': 'Your balance',
     'top.open': 'Open account',
-    'top.newHint': 'The first time you redeem, you get a balance account – no sign-up needed.',
+    'top.newHint': 'Your personal balance account is created automatically the first time you top up.',
     'how.title': 'How it works',
     'how.1t': 'Top up a code',
     'how.1d': 'Enter the code from your card. The amount goes to your Wahlkarte balance – several codes add up.',
@@ -238,13 +276,13 @@ const DICT = {
     'how.2d': 'Keep your balance as long as you like – it does not expire.',
     'how.3t': 'Pick vouchers',
     'how.3d': 'Swap any amount for shop vouchers. They arrive within up to {days} days.',
-    'footer': 'Questions about your code? Contact the person who gave you the card.',
+    'footer': '© 2026 Wahlkarte · Questions about your code? Contact the person who gave it to you.',
 
     'w.title': 'Your balance',
     'w.available': 'Available',
     'w.link': 'Your account link',
     'w.linkHint': 'Save this link – it gives you access to your balance from any device. Anyone with the link can use the balance.',
-    'w.toppedUp': '{amount} added.',
+    'w.toppedUp': '{amount} added! 🎉',
     'w.newWallet': 'Your balance account has been created. Save your account link below.',
     'w.tabRedeem': 'Get a voucher',
     'w.tabTopup': 'Top up',
@@ -292,9 +330,9 @@ const DICT = {
     'f.allCats': 'All',
     'f.allRegions': 'All countries',
     'f.region': 'Country',
-    'reg.global': 'Worldwide', 'reg.de': 'Germany', 'reg.at': 'Austria', 'reg.ch': 'Switzerland',
-    'reg.us': 'USA', 'reg.uk': 'United Kingdom', 'reg.fr': 'France', 'reg.es': 'Spain',
-    'reg.it': 'Italy', 'reg.nl': 'Netherlands', 'reg.pl': 'Poland', 'reg.tr': 'Turkey',
+    'reg.global': '🌍 Worldwide', 'reg.de': '🇩🇪 Germany', 'reg.at': '🇦🇹 Austria', 'reg.ch': '🇨🇭 Switzerland',
+    'reg.us': '🇺🇸 USA', 'reg.uk': '🇬🇧 United Kingdom', 'reg.fr': '🇫🇷 France', 'reg.es': '🇪🇸 Spain',
+    'reg.it': '🇮🇹 Italy', 'reg.nl': '🇳🇱 Netherlands', 'reg.pl': '🇵🇱 Poland', 'reg.tr': '🇹🇷 Turkey',
 
     'err.invalid': "We don't recognise this code. Please check your input.",
     'err.redeemed': 'This code has already been used.',
@@ -512,15 +550,40 @@ export const cents = (c, currency = 'EUR', opts) => money(c / 100, currency, opt
 export const getDisplayCur = () => displayCur;
 
 export function regionFlags(regions = []) {
-  if (regions.includes('global')) return t('reg.worldwide');
-  const codes = regions.map((r) => (r === 'uk' ? 'GB' : r.toUpperCase()));
-  return codes.length > 5 ? `${codes.slice(0, 5).join(' ')} +${codes.length - 5}` : codes.join(' ');
+  if (regions.includes('global')) return t('reg.global');
+  const flags = regions.map((r) => t(`reg.${r}`).split(' ')[0]);
+  return flags.length > 4 ? `${flags.slice(0, 4).join(' ')} +${flags.length - 4}` : flags.join(' ');
 }
 
 export function shopTile(s, selected) {
   return `<button type="button" class="shop${selected ? ' sel' : ''}" data-id="${esc(s.id)}" role="option">
+    <span class="mono" style="background:hsl(${shopHue(s.id)} 55% 42%)">${esc(s.name[0])}</span>
     <span class="sname">${esc(s.name)}</span>
     <span class="scat">${esc(t(`cat.${s.cat}`))}</span>
     <span class="sreg">${esc(regionFlags(s.regions))}</span>
   </button>`;
+}
+
+// ---- Benutzerkonto im Kopfbereich ----
+let mePromise = null;
+export function getMe() {
+  mePromise ||= api('/api/auth').then((r) => r.user).catch(() => null);
+  return mePromise;
+}
+
+export async function initAccountNav() {
+  const user = await getMe();
+  document.querySelectorAll('.account-link').forEach((a) => {
+    a.hidden = false;
+    a.href = user ? '/wallet' : '/login';
+    a.dataset.i18n = user ? 'nav.account' : 'nav.login';
+    a.textContent = t(a.dataset.i18n);
+  });
+  return user;
+}
+
+export async function logout() {
+  try { await api('/api/auth', { method: 'POST', body: { action: 'logout' } }); } catch {}
+  setWalletId('');
+  location.href = '/';
 }

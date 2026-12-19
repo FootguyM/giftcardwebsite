@@ -70,7 +70,14 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 - *Stornieren & erstatten* bucht den Betrag zurück aufs Guthabenkonto; *Zurücksetzen* macht eine Zustellung rückgängig
 
 **Konten**
+- Zeigt Inhaber (Name, E-Mail) bei Benutzerkonten; *Passwort zurücksetzen* erzeugt ein neues Einmal-Passwort, das du weitergibst
 - Alle Guthabenkonten mit aktuellem Stand; *Öffnen* zeigt das Konto, ohne es in deinem Browser zu speichern
+
+## Benutzerkonten
+- Besucher können unter `/login` ein Konto mit E-Mail und Passwort anlegen. Guthaben, das sie auf dem Gerät schon aufgeladen haben, wird übernommen; beim Anmelden auf einem anderen Gerät wird dortiges Guthaben übertragen.
+- Guthaben, das zu einem Konto gehört, ist nur nach Anmeldung sichtbar (Konto-Links ohne Konto funktionieren weiter).
+- Passwörter werden mit scrypt gehasht, Sitzungen laufen über ein HttpOnly-Cookie (30 Tage).
+- Passwort vergessen: im Admin-Bereich unter *Konten* zurücksetzen.
 
 ## Optional: E-Mails verschicken
 Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](https://resend.com) (kostenloser Plan) werden zusätzlich E-Mails beim Einlösen und bei der Zustellung verschickt:

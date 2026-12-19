@@ -3,6 +3,7 @@ import { handler, send, readJson, fail, str, baseUrl } from '../lib/http.js';
 import { SITE, SHOPS } from '../lib/config.js';
 import { mailRedeemed } from '../lib/mail.js';
 import { loadWallet, newId, toCents, logCmd } from '../lib/wallet.js';
+import { assertWalletAccess } from '../lib/auth.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -10,6 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default handler(['POST'], async (req, res) => {
   const body = await readJson(req);
   const wallet = await loadWallet(body.walletId);
+  await assertWalletAccess(req, wallet.id);
 
   const shop = SHOPS.find((s) => s.id === body.shop);
   if (!shop) throw fail(400, 'shop');

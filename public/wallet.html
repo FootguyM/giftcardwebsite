@@ -7,30 +7,33 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#f3f0e8">
-  <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#0a8f6c">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
   <header class="top">
     <a class="brand" href="/"><span class="brand-mark"></span><span class="site-name">Wahlkarte</span></a>
-    <nav><select class="cur-switch" hidden aria-label="Währung"></select>
+    <nav><a class="account-link" href="/login" hidden></a>
+      <select class="cur-switch" hidden aria-label="Währung"></select>
       <div class="lang-switch"><button data-lang="de">DE</button><button data-lang="en">EN</button></div></nav>
   </header>
 
   <main class="wallet">
     <div class="panel narrow" id="notFound" hidden>
       <p data-i18n="w.notFound"></p>
-      <a class="btn" href="/" data-i18n="w.toStart"></a>
+      <div class="row"><a class="btn" href="/" data-i18n="w.toStart"></a><a class="btn ghost" href="/login" data-i18n="auth.login"></a></div>
     </div>
 
     <div id="app" hidden>
       <p class="msg ok" id="flash"></p>
 
       <section class="balance-card">
-        <div class="bc-label" data-i18n="w.available"></div>
-        <div class="big" id="balance">…</div>
-        <div class="approx" id="balanceApprox"></div>
+        <div>
+          <p class="kicker" style="color:rgba(255,255,255,.8)" data-i18n="w.available"></p>
+          <div class="big" id="balance">…</div>
+          <div class="approx" id="balanceApprox"></div>
+        </div>
+        <div class="giftmark" aria-hidden="true"></div>
       </section>
 
       <p class="meta cur-note" id="curNote" hidden></p>
@@ -51,7 +54,7 @@
             <input class="search" id="search" type="search" data-i18n-ph="step2.search" autocomplete="off">
             <select id="region" aria-label="Land"></select>
           </div>
-          <div class="cattabs" id="cats"></div>
+          <div class="catchips" id="cats"></div>
           <div class="shops" id="shops" role="listbox"></div>
           <p class="empty" id="noShops" hidden data-i18n="step2.none"></p>
         </div>
@@ -101,7 +104,21 @@
         <ul class="history" id="history"></ul>
       </section>
 
-      <section class="linkbox">
+      <section class="linkbox account-box" id="accountBox" hidden>
+        <p id="loggedIn"></p>
+        <button class="linkbtn" type="button" id="logoutBtn" data-i18n="auth.logout"></button>
+      </section>
+
+      <section class="cta-box" id="ctaBox" hidden>
+        <h3 data-i18n="auth.ctaTitle"></h3>
+        <p class="meta" data-i18n="auth.ctaText"></p>
+        <div class="row">
+          <a class="btn accent small" href="/login?mode=register" data-i18n="auth.ctaBtn"></a>
+          <a class="linkbtn" href="/login" data-i18n="auth.ctaLogin"></a>
+        </div>
+      </section>
+
+      <section class="linkbox" id="linkBox">
         <h3 data-i18n="w.link"></h3>
         <p class="meta" data-i18n="w.linkHint"></p>
         <div class="copyline"><input id="walletUrl" type="text" readonly><button class="btn small ghost" type="button" id="copyWallet" data-i18n="copy"></button></div>

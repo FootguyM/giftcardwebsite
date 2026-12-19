@@ -1,19 +1,22 @@
 import {
   t, apply, initLangSwitch, setGlobals, getLang, api, errText, money, cents, fmtDate, copyText, esc,
-  getWalletId, setWalletId, shopTile, approxText, initCurrency, getDisplayCur,
+  getWalletId, setWalletId, shopTile, approxText, initCurrency, getDisplayCur, initAccountNav, logout,
 } from './i18n.js';
 
 const REGION_GUESS = { DE: 'de', AT: 'at', CH: 'ch', US: 'us', GB: 'uk', FR: 'fr', ES: 'es', IT: 'it', NL: 'nl', PL: 'pl', TR: 'tr' };
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const id = params.get('id') || getWalletId();
-const state = { config: null, wallet: null, shop: null, amount: 0, cat: '', region: '' };
+const viewMode = Boolean(params.get('view'));
+// Admin-Ansicht: Schlüssel kommt im Hash mit (#key=...), wird nie an den Server-Log geschickt
+const adminKey = viewMode ? decodeURIComponent((location.hash.match(/key=([^&]+)/) || [])[1] || '') : '';
+let id = params.get('id') || getWalletId();
+const state = { config: null, wallet: null, shop: null, amount: 0, cat: '', region: '', user: null };
 
 // ---------- Laden & Anzeigen ----------
 async function load() {
-  state.wallet = await api(`/api/wallet?id=${encodeURIComponent(id)}`);
-  if (!params.get('view')) setWalletId(id); // Admin-Ansicht merkt sich das Konto nicht
+  state.wallet = await api(`/api/wallet?id=${encodeURIComponent(id)}`, { key: adminKey || undefined });
+  if (!viewMode) setWalletId(id); // Admin-Ansicht merkt sich das Konto nicht
   render();
 }
 
@@ -106,6 +109,12 @@ function renderHistory() {
         title = t('w.evTopup');
         sign = '+';
         extra = `<span class="mono-sm">${esc(e.code)}</span>`;
+      } else if (e.type === 'transfer') {
+        title = t('w.evTransfer');
+        sign = '+';
+      } else if (e.type === 'transferOut') {
+        title = t('w.evTransferOut');
+        sign = '−';
       } else if (e.type === 'refund') {
         title = t('w.evRefund', { shop: e.shopName });
         sign = '+';
@@ -137,8 +146,8 @@ function go(n) {
   }
   if (n === 3) {
     try {
-      $('#name').value ||= localStorage.getItem('name') || '';
-      $('#email').value ||= localStorage.getItem('email') || '';
+      $('#name').value ||= state.user?.name || localStorage.getItem('name') || '';
+      $('#email').value ||= state.user?.email || localStorage.getItem('email') || '';
     } catch {}
   }
 }
@@ -253,6 +262,7 @@ $('#tab-topup').addEventListener('submit', async (e) => {
 });
 
 $('#copyWallet').addEventListener('click', (e) => copyText($('#walletUrl').value, e.target));
+$('#logoutBtn').addEventListener('click', logout);
 $('#forget').addEventListener('click', () => {
   if (!confirm(t('w.forgetConfirm'))) return;
   setWalletId('');
@@ -262,6 +272,14 @@ $('#forget').addEventListener('click', () => {
 function flash(text) {
   $('#flash').textContent = text;
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderAccountBoxes() {
+  const user = state.user;
+  $('#accountBox').hidden = !user;
+  $('#ctaBox').hidden = Boolean(user) || viewMode;
+  $('#linkBox').hidden = Boolean(user);
+  if (user) $('#loggedIn').textContent = t('auth.loggedIn', { name: user.name, email: user.email });
 }
 
 // ---------- Start ----------
@@ -281,6 +299,11 @@ async function init() {
   document.title = `${state.config.name} – ${t('w.title')}`;
   apply();
 
+  const user = viewMode ? null : await initAccountNav();
+  state.user = user;
+  document.body.classList.toggle('logged-out', !user);
+  if (user) id = user.walletId;
+
   if (!id) {
     $('#notFound').hidden = false;
     return;
@@ -288,6 +311,14 @@ async function init() {
   try {
     await load();
     $('#app').hidden = false;
+    renderAccountBoxes();
+    const welcome = params.get('welcome');
+    if (welcome && user) {
+      let msg = t(welcome === 'register' ? 'auth.welcomeRegister' : 'auth.welcomeLogin', { name: user.name });
+      const merged = Number(params.get('merged'));
+      if (merged) msg += ' ' + t('auth.merged', { amount: cents(merged, state.wallet.currency) });
+      flash(msg);
+    }
     // Adresszeile aufräumen, Konto-ID bleibt drin (zum Speichern als Lesezeichen)
     const added = Number(params.get('added'));
     if (added) {
@@ -295,8 +326,12 @@ async function init() {
       if (params.get('new')) msg += ' ' + t('w.newWallet');
       flash(msg);
     }
-    history.replaceState(null, '', `/wallet?id=${id}${params.get('view') ? '&view=1' : ''}`);
+    history.replaceState(null, '', user ? '/wallet' : `/wallet?id=${id}${viewMode ? '&view=1' : ''}`);
   } catch (e) {
+    if (e.code === 'login') {
+      location.href = '/login?next=/wallet';
+      return;
+    }
     if (e.code === 'nowallet' && getWalletId() === id) setWalletId('');
     $('#notFound').hidden = false;
     if (e.code !== 'nowallet') $('#notFound p').textContent = errText(e);
@@ -307,6 +342,7 @@ window.addEventListener('langchange', () => {
   apply();
   renderFilters();
   render();
+  if (state.wallet) renderAccountBoxes();
 });
 
 init();

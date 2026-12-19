@@ -1,6 +1,6 @@
 import {
   t, apply, initLangSwitch, setGlobals, api, errText, money, cents, approxText, getWalletId, setWalletId, initCurrency,
-  shopTile, esc,
+  shopTile, shopHue, esc, initAccountNav,
 } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
@@ -17,7 +17,13 @@ function renderChip() {
 }
 
 async function showWallet() {
-  const id = getWalletId();
+  const user = await initAccountNav();
+  document.body.classList.toggle('logged-out', !user);
+  if (user) {
+    document.querySelector('.nav-wallet').hidden = true;
+    setWalletId(user.walletId);
+  }
+  const id = user ? user.walletId : getWalletId();
   $('#newHint').hidden = Boolean(id);
   if (!id) return;
   try {
@@ -27,7 +33,7 @@ async function showWallet() {
     $('#walletChip').href = `/wallet?id=${id}`;
     $('#walletChip').hidden = false;
   } catch (e) {
-    if (e.code === 'nowallet') setWalletId('');
+    if (e.code === 'nowallet' || e.code === 'login' || e.code === 'forbidden') setWalletId('');
     $('#newHint').hidden = e.code !== 'nowallet';
   }
 }
@@ -58,6 +64,15 @@ function renderShops() {
   $('#noShops').hidden = list.length > 0;
 }
 
+function renderBubbles() {
+  const picks = ['steam', 'amazon', 'zalando', 'spotify', 'roblox', 'ikea'];
+  $('#bubbles').innerHTML = picks
+    .map((id) => config.shops.find((s) => s.id === id))
+    .filter(Boolean)
+    .map((s, i) => `<span class="bubble b${i}" style="--h:${shopHue(s.id)}"><i>${esc(s.name[0])}</i>${esc(s.name)}</span>`)
+    .join('');
+}
+
 // ---------- Start ----------
 function formatCodeInput(el) {
   const raw = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -73,7 +88,7 @@ async function init() {
   }
   setGlobals({ days: config.deliveryDays, n: config.shops.length });
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = config.name));
-  document.title = t('hero.title');
+  document.title = `${config.name} – ${t('hero.kicker')}`;
   $('#artValue').textContent = money(50, config.currency, { approx: false }).replace(/[.,]00/, '');
   initCurrency(config.rates);
 
@@ -85,6 +100,7 @@ async function init() {
   apply();
   renderFilters();
   renderShops();
+  renderBubbles();
 
   const pre = new URLSearchParams(location.search).get('code');
   if (pre) {
@@ -108,6 +124,11 @@ $('#topup').addEventListener('submit', async (e) => {
     setWalletId(r.walletId);
     location.href = `/wallet?id=${r.walletId}&added=${r.added}${r.isNew ? '&new=1' : ''}`;
   } catch (err) {
+    if (err.code === 'login') {
+      setWalletId('');
+      location.href = '/login?next=/wallet';
+      return;
+    }
     $('#err').textContent = errText(err);
     btn.disabled = false;
   }
@@ -137,7 +158,6 @@ window.addEventListener('langchange', () => {
   apply();
   renderChip();
   if (!config) return;
-  document.title = t('hero.title');
   renderFilters();
   renderShops();
 });

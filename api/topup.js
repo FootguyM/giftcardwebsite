@@ -3,6 +3,7 @@ import { handler, send, readJson, rateLimit } from '../lib/http.js';
 import { loadOpenCode } from '../lib/codes.js';
 import { newId, walletExists, createWalletCmds, logCmd, toCents } from '../lib/wallet.js';
 import { fail } from '../lib/http.js';
+import { currentUser, assertWalletAccess } from '../lib/auth.js';
 
 // Code einlösen → Betrag wird dem Guthabenkonto gutgeschrieben.
 // Ohne (gültiges) Konto wird automatisch ein neues angelegt.
@@ -11,8 +12,12 @@ export default handler(['POST'], async (req, res) => {
   const body = await readJson(req);
   const code = await loadOpenCode(body.code);
 
-  const existing = await walletExists(body.walletId);
-  const walletId = existing ? body.walletId : newId();
+  // Angemeldet: immer auf das eigene Konto. Sonst auf das Konto dieses Geräts (oder ein neues).
+  const user = await currentUser(req);
+  const wanted = user ? user.walletId : body.walletId;
+  const existing = await walletExists(wanted);
+  if (existing && !user) await assertWalletAccess(req, wanted);
+  const walletId = existing ? wanted : newId();
 
   // Atomare Sperre: ein Code kann nur genau einmal aufgeladen werden
   const locked = await cmd('SET', `lock:${code.code}`, walletId, 'NX');
