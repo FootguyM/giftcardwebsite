@@ -85,7 +85,7 @@ async function init() {
   try {
     config = await api('/api/config');
   } catch {
-    config = { name: 'Wahlkarte', deliveryDays: 3, currency: 'EUR', shops: [], regions: [] };
+    config = { name: 'Wahlkarte Vercel', deliveryDays: 3, currency: 'EUR', shops: [], regions: [] };
   }
   setGlobals({ days: config.deliveryDays, n: config.shops.length });
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = config.name));

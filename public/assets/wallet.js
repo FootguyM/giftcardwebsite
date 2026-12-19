@@ -285,7 +285,7 @@ function renderAccountBoxes() {
 // ---------- Start ----------
 async function init() {
   initLangSwitch();
-  try { state.config = await api('/api/config'); } catch { state.config = { name: 'Wahlkarte', deliveryDays: 3, shops: [] }; }
+  try { state.config = await api('/api/config'); } catch { state.config = { name: 'Wahlkarte Vercel', deliveryDays: 3, shops: [] }; }
   setGlobals({ days: state.config.deliveryDays });
   initCurrency(state.config.rates);
   // Land für die Shop-Auswahl: zuletzt gewählt, sonst nach Gerät, sonst alle

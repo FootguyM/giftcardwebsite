@@ -371,3 +371,15 @@ main.wallet .tabs button { flex: 1; white-space: nowrap; padding: 9px 6px; }
   .top nav a.nav-wallet { display: none !important; }
   .cur-switch { padding: 5px 6px; }
 }
+
+/* Längerer Name: Kopfzeile auf kleinen Handys in einer Zeile halten */
+@media (max-width: 430px) {
+  .top { padding-left: 14px; padding-right: 14px; gap: 8px; flex-wrap: nowrap; }
+  .brand { font-size: 16px; gap: 7px; }
+  .brand-mark { width: 24px; height: 18px; }
+  .brand-mark::before { left: 7px; }
+  .brand-mark::after { top: 7px; }
+  .top nav { gap: 6px; }
+  .top nav a.account-link { font-size: 13px; padding: 4px 9px; }
+  .lang-switch button { padding: 3px 8px; font-size: 12px; }
+}

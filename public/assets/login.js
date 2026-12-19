@@ -14,7 +14,7 @@ function render() {
   $('#password').autocomplete = reg ? 'new-password' : 'current-password';
   $('#submit').textContent = t(reg ? 'auth.registerBtn' : 'auth.loginBtn');
   $('#intro').textContent = t(reg ? 'auth.registerIntro' : 'auth.loginIntro');
-  document.title = `${t(reg ? 'auth.register' : 'auth.login')} – Wahlkarte`;
+  document.title = `${t(reg ? 'auth.register' : 'auth.login')} – Wahlkarte Vercel`;
 }
 
 document.querySelectorAll('.tabs button').forEach((b) =>

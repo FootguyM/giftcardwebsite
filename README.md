@@ -1,4 +1,4 @@
-# Wahlkarte – Gutschein-Website mit freier Shop-Wahl (DE/EN)
+# Wahlkarte Vercel – Gutschein-Website mit freier Shop-Wahl (DE/EN)
 
 Kleine Website nach dem Wunschgutschein-Prinzip – mit Guthabenkonto:
 
