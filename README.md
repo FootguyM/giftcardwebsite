@@ -70,7 +70,7 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 - *Stornieren & erstatten* bucht den Betrag zurück aufs Guthabenkonto; *Zurücksetzen* macht eine Zustellung rückgängig
 
 **Konten**
-- **Neue Konten werden manuell geprüft:** Jedes neu angelegte Guthabenkonto (mit oder ohne Benutzerkonto) kann sofort Codes aufladen, aber erst auszahlen, wenn du es freigibst. Bis dahin sieht die Person auf ihrer Guthaben-Seite den Hinweis „Dein Konto wird geprüft“. Wartende Konten stehen oben mit *Prüfung offen*; die Zahl am Reiter zeigt, wie viele es sind. *Freigeben* schaltet das Auszahlen frei, *Freigabe entziehen* sperrt es wieder. Konten, die es schon vor dieser Funktion gab, gelten als freigegeben.
+- **Alle Konten werden manuell geprüft:** Jedes Guthabenkonto (mit oder ohne Benutzerkonto) kann sofort Codes aufladen, aber erst auszahlen, wenn du es freigibst. Bis dahin sieht die Person auf ihrer Guthaben-Seite den Hinweis „Dein Konto wird geprüft“. Wartende Konten stehen oben mit *Prüfung offen*; die Zahl am Reiter zeigt, wie viele es sind. *Freigeben* schaltet das Auszahlen frei, *Freigabe entziehen* sperrt es wieder. Das gilt auch für Konten, die es schon vor dieser Funktion gab.
 - Zeigt Inhaber (Name, E-Mail) bei Benutzerkonten; *Passwort zurücksetzen* erzeugt ein neues Einmal-Passwort, das du weitergibst
 - Alle Guthabenkonten mit aktuellem Stand; *Öffnen* zeigt das Konto, ohne es in deinem Browser zu speichern
 
