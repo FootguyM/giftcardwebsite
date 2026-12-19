@@ -24,6 +24,10 @@ function minCents() {
   return (state.wallet?.minAmount ?? 5) * 100;
 }
 
+// Neue Konten: erst nach manueller Freigabe auszahlen
+const inReview = () => state.wallet?.verified === false;
+const canRedeem = () => !inReview() && state.wallet && state.wallet.balance >= minCents();
+
 function render() {
   const w = state.wallet;
   if (!w) return;
@@ -37,10 +41,15 @@ function render() {
   setGlobals({ min: money(w.minAmount, w.currency) });
 
   const tooLow = w.balance < minCents();
-  $('#r-empty').hidden = !tooLow;
+  const review = inReview();
+  $('#review').hidden = !review;
+  $('#reviewPill').hidden = !review;
+  $('#r-empty').hidden = !tooLow || review;
   $('#r-emptyText').textContent = w.balance <= 0 ? t('w.empty') : t('w.tooLow');
   const steps = ['r1', 'r2', 'r3'];
-  if (tooLow) {
+  if (review) {
+    [...steps, 'r4'].forEach((x) => ($(`#${x}`).hidden = true));
+  } else if (tooLow) {
     steps.forEach((x) => ($(`#${x}`).hidden = true));
   } else if ([...steps, 'r4'].every((x) => $(`#${x}`).hidden)) {
     go(1);
@@ -290,7 +299,7 @@ $('#copyWallet').addEventListener('click', (e) => copyText($('#walletUrl').value
 $('#logoutBtn').addEventListener('click', logout);
 function openPayout() {
   showTab('redeem');
-  if ($('#r1').hidden && $('#r2').hidden && $('#r3').hidden) go(1);
+  if (canRedeem() && $('#r1').hidden && $('#r2').hidden && $('#r3').hidden) go(1);
   $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.querySelectorAll('.nav-payout').forEach((a) =>
@@ -300,10 +309,10 @@ document.querySelectorAll('.nav-payout').forEach((a) =>
     openPayout();
   }),
 );
-$('#payNow').addEventListener('click', () => {
-  showTab('redeem');
-  if ($('#r1').hidden && $('#r2').hidden && $('#r3').hidden) go(1);
-  $('#tab-redeem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+$('#payNow').addEventListener('click', openPayout);
+$('#reviewTopup').addEventListener('click', () => {
+  showTab('topup');
+  $('#code').focus();
 });
 $('#forget').addEventListener('click', () => {
   if (!confirm(t('w.forgetConfirm'))) return;
@@ -357,7 +366,7 @@ async function init() {
     document.body.classList.add('has-wallet');
     document.querySelectorAll('.nav-payout').forEach((a) => (a.hidden = false));
     const pre = state.config.shops.find((x) => x.id === params.get('shop'));
-    if (pre && state.wallet.balance >= minCents()) {
+    if (pre && canRedeem()) {
       state.shop = pre;
       renderShops();
       renderSummary();

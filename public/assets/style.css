@@ -411,3 +411,9 @@ main.wallet .tabs button { flex: 1; white-space: nowrap; padding: 9px 6px; }
   .balance-card { flex-wrap: wrap; gap: 14px; }
 }
 body.has-wallet .top nav a.nav-wallet { display: none !important; }
+
+/* Konto in Prüfung (neue Konten: Auszahlen erst nach Freigabe) */
+.review { background: var(--warn-soft); border-radius: 14px; padding: 18px 20px; margin-bottom: 4px; }
+.review h2 { margin: 0 0 6px; color: var(--warn); }
+.review p { margin: 0 0 16px; line-height: 1.5; }
+.review-pill { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.22); color: #fff; }
