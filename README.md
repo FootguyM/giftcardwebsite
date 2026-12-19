@@ -1,4 +1,4 @@
-# Freiwahl – Wunsch-Gutschein-Website (DE/EN)
+# Wahlkarte – Gutschein-Website mit freier Shop-Wahl (DE/EN)
 
 Kleine Website nach dem Wunschgutschein-Prinzip – mit Guthabenkonto:
 
@@ -76,7 +76,7 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 Ohne Einrichtung bekommt die Person nur den Status-Link angezeigt. Mit [Resend](https://resend.com) (kostenloser Plan) werden zusätzlich E-Mails beim Einlösen und bei der Zustellung verschickt:
 
 - `RESEND_API_KEY` = API-Key aus Resend
-- `MAIL_FROM` = z. B. `Freiwahl <gutschein@deine-domain.de>` (Domain muss in Resend verifiziert sein)
+- `MAIL_FROM` = z. B. `Wahlkarte <gutschein@deine-domain.de>` (Domain muss in Resend verifiziert sein)
 
 ## Anpassen
 - **Shops (über 60, mit Ländern), Name, Lieferzeit, Mindestbetrag:** `lib/config.js` – jeder Shop hat eine Kategorie und `regions` (`global` oder Ländercodes); danach filtert die Shop-Auswahl
