@@ -152,7 +152,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
 .summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; }
 .summary span { font-weight: 600; }
 .hint { font-size: 14px; color: var(--muted); background: var(--bg); border-radius: 12px; padding: 12px 14px; margin: 4px 0 18px; display: flex; gap: 10px; }
-.hint::before { content: '⏱'; }
+.hint::before { content: none; }
 
 .done { text-align: center; }
 .done .check {

@@ -34,7 +34,7 @@ function render() {
     .join('');
 
   box.innerHTML = `
-    <p class="kicker">${esc(t('status.title'))}</p>
+    <p class="kicker">${esc(t(data.payout ? 'status.titlePayout' : 'status.title'))}</p>
     <h2 style="font:500 32px/1.1 var(--serif);margin:0 0 4px">${esc(data.shopName)} · ${esc(money(data.value, data.currency))}</h2>
     <p class="meta" style="margin:0 0 24px">${esc(t('status.redeemedOn', { date: fmtDate(data.createdAt) }))}</p>
     <div class="timeline">

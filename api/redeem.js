@@ -35,12 +35,13 @@ export default handler(['POST'], async (req, res) => {
   if (!shop) throw fail(400, 'shop');
   const cents = toCents(body.amount);
   if (!(cents >= SITE.minAmount * 100 && cents <= 1_000_000)) throw fail(400, 'amount');
+  // Bei Auszahlungen ist kein Name nötig; bei PayPal ist die PayPal-E-Mail zugleich die Kontakt-E-Mail
+  const payoutTo = payoutTarget(shop, body.payoutTo);
   const name = str(body.name, 80);
-  if (!name) throw fail(400, 'name');
-  const email = str(body.email, 200).toLowerCase();
+  if (!name && !shop.payout) throw fail(400, 'name');
+  const email = (shop.payout === 'paypal' && !body.email ? payoutTo : str(body.email, 200)).toLowerCase();
   if (!EMAIL_RE.test(email)) throw fail(400, 'email');
   const lang = body.lang === 'en' ? 'en' : 'de';
-  const payoutTo = payoutTarget(shop, body.payoutTo);
 
   // Atomar abbuchen; bei zu wenig Guthaben sofort zurückbuchen
   const after = Number(await cmd('DECRBY', `wbal:${wallet.id}`, cents));

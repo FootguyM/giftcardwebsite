@@ -152,6 +152,8 @@ function go(n) {
   if (n === 3) {
     const po = state.shop?.payout;
     $('#payoutField').hidden = !po;
+    $('#nameField').hidden = Boolean(po);
+    $('#emailField').hidden = po === 'paypal';
     $('#redeemHint').textContent = t(po ? 'w.hintPayout' : 'w.hint');
     $('#r3 h2').textContent = t(po ? 'w.step3Payout' : 'w.step3');
     if (po) {
@@ -218,9 +220,9 @@ $('#r3').addEventListener('submit', async (e) => {
   $('#err3').textContent = '';
   const name = $('#name').value.trim();
   const email = $('#email').value.trim();
-  if (!name) return ($('#err3').textContent = t('err.name'));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ($('#err3').textContent = t('err.email'));
   const po = state.shop.payout;
+  if (!name && !po) return ($('#err3').textContent = t('err.name'));
+  if (po !== 'paypal' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ($('#err3').textContent = t('err.email'));
   let payoutTo = $('#payoutTo').value.trim();
   if (po === 'paypal' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payoutTo)) return ($('#err3').textContent = t('err.paypal'));
   if (po === 'cashapp') {
@@ -232,9 +234,9 @@ $('#r3').addEventListener('submit', async (e) => {
   try {
     const r = await api('/api/redeem', {
       method: 'POST',
-      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name, email, payoutTo: po ? payoutTo : undefined, lang: getLang() },
+      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name: po ? '' : name, email: po === 'paypal' ? '' : email, payoutTo: po ? payoutTo : undefined, lang: getLang() },
     });
-    try { localStorage.setItem('name', name); localStorage.setItem('email', email); if (po) localStorage.setItem(`payout_${po}`, payoutTo); } catch {}
+    try { if (!po) localStorage.setItem('name', name); if (po !== 'paypal') localStorage.setItem('email', email); if (po) localStorage.setItem(`payout_${po}`, payoutTo); } catch {}
     $('#doneText').innerHTML = t(r.payout ? 'w.doneTextPayout' : 'w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
     $('#doneStatus').href = `/status?id=${r.id}`;
     state.shop = null;

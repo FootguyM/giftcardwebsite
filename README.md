@@ -4,7 +4,7 @@ Kleine Website nach dem Wunschgutschein-Prinzip – mit Guthabenkonto:
 
 1. Jemand lädt einen **Gutscheincode** auf → der Betrag landet auf seinem **Guthabenkonto** (wird beim ersten Mal automatisch angelegt, erreichbar über einen persönlichen Konto-Link). Mehrere Codes addieren sich.
 2. Vom Guthaben holt er sich jederzeit **Gutscheine für Shops seiner Wahl** – beliebige Beträge (ab 5 €), auch aufgeteilt auf mehrere Shops.
-3. Du besorgst den Gutschein und trägst ihn im Admin-Bereich ein → er erscheint auf der Status-Seite und im Verlauf (**innerhalb von bis zu 3 Tagen**). Stornierst du eine Bestellung, geht der Betrag zurück aufs Guthaben.
+3. Du besorgst den Gutschein und trägst ihn im Admin-Bereich ein → er erscheint auf der Status-Seite und im Verlauf . Stornierst du eine Bestellung, geht der Betrag zurück aufs Guthaben.
 
 Alles auf **Deutsch und Englisch** (Umschalter oben rechts, Sprache wird automatisch erkannt).
 
@@ -65,7 +65,7 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 - Offene Codes können gesperrt werden, CSV-Export für alle Codes
 
 **Bestellungen**
-- Offene zuerst, sortiert nach Frist; **überfällige** (älter als 3 Tage) rot markiert
+- Offene zuerst, sortiert nach Frist; **überfällige** (interne Frist: 3 Tage, siehe `deliveryDays`) rot markiert
 - Gutscheincode/Link + optional PIN und Hinweis eintragen → *Als zugestellt markieren* → erscheint sofort auf der Status-Seite und im Verlauf der Person
 - *Stornieren & erstatten* bucht den Betrag zurück aufs Guthabenkonto; *Zurücksetzen* macht eine Zustellung rückgängig
 

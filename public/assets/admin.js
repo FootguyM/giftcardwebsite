@@ -115,7 +115,7 @@ function renderReds() {
           <div>
             <div class="red-title">${esc(r.shopName)} · ${esc(money(r.value, r.currency))}</div>
             ${r.payoutTo ? `<div class="payout-to">${esc(t(`po.${r.payout}.to`))}: <b>${esc(r.payoutTo)}</b> <button class="linkbtn" type="button" data-copyto="${esc(r.payoutTo)}">${esc(t('copy'))}</button></div>` : ''}
-            <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
+            <div class="red-sub">${r.name ? `${esc(r.name)} · ` : ''}<a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
             <div class="red-sub">${esc(when)} · <a href="/status?id=${r.id}" target="_blank">${esc(t('admin.statusPage'))}</a></div>
           </div>
           ${pill}
