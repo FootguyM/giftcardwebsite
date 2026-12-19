@@ -10,6 +10,7 @@ export default handler(['GET'], async (req, res) => {
   send(res, 200, {
     status: r.status,
     shopName: r.shopName,
+    payout: r.payout || null,
     value: r.value,
     currency: r.currency,
     name: r.name,

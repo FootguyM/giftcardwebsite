@@ -40,6 +40,9 @@ async function showWallet() {
 
 // ---------- Shop-Übersicht ----------
 function renderFilters() {
+  const few = config.shops.length <= 12;
+  document.querySelector('#shops .filters').hidden = few;
+  $('#cats').hidden = few;
   const regions = config.regions || [];
   $('#region').innerHTML =
     `<option value="">${esc(t('f.allRegions'))}</option>` +
@@ -53,13 +56,14 @@ function renderFilters() {
 
 function renderShops() {
   const q = $('#search').value.trim().toLowerCase();
+  const few = config.shops.length <= 12;
   const list = config.shops.filter((s) => {
     const regs = s.regions || ['global'];
-    if (filter.region && !regs.includes(filter.region) && !regs.includes('global')) return false;
+    if (!few && filter.region && !regs.includes(filter.region) && !regs.includes('global')) return false;
     if (filter.cat && s.cat !== filter.cat) return false;
     return !q || s.name.toLowerCase().includes(q) || t(`cat.${s.cat}`).toLowerCase().includes(q);
   });
-  if (filter.region) list.sort((a, b) => (a.regions || []).includes('global') - (b.regions || []).includes('global'));
+  if (!few && filter.region) list.sort((a, b) => (a.regions || []).includes('global') - (b.regions || []).includes('global'));
   $('#shopGrid').innerHTML = list.map((s) => shopTile(s, false)).join('');
   $('#noShops').hidden = list.length > 0;
 }

@@ -55,6 +55,10 @@ function render() {
 function renderFilters() {
   const c = state.config;
   if (!c) return;
+  const few = c.shops.length <= 12;
+  $('#search').closest('.filters').hidden = few;
+  $('#cats').hidden = few;
+  $('#shops').classList.toggle('all', few);
   const regions = c.regions || [];
   $('#region').innerHTML =
     `<option value="">${esc(t('f.allRegions'))}</option>` +
@@ -68,14 +72,15 @@ function renderFilters() {
 function renderShops() {
   if (!state.config) return;
   const q = $('#search').value.trim().toLowerCase();
+  const few = state.config.shops.length <= 12;
   const list = state.config.shops.filter((s) => {
     const regs = s.regions || ['global'];
-    if (state.region && !regs.includes(state.region) && !regs.includes('global')) return false;
+    if (!few && state.region && !regs.includes(state.region) && !regs.includes('global')) return false;
     if (state.cat && s.cat !== state.cat) return false;
     return !q || s.name.toLowerCase().includes(q) || t(`cat.${s.cat}`).toLowerCase().includes(q);
   });
   // Shops speziell für das gewählte Land zuerst, dann weltweite
-  if (state.region) list.sort((a, b) => (a.regions || []).includes('global') - (b.regions || []).includes('global'));
+  if (!few && state.region) list.sort((a, b) => (a.regions || []).includes('global') - (b.regions || []).includes('global'));
   $('#shops').innerHTML = list.map((s) => shopTile(s, state.shop?.id === s.id)).join('');
   $('#noShops').hidden = list.length > 0;
 }
@@ -145,6 +150,17 @@ function go(n) {
     $('#amount').focus({ preventScroll: true });
   }
   if (n === 3) {
+    const po = state.shop?.payout;
+    $('#payoutField').hidden = !po;
+    $('#redeemHint').textContent = t(po ? 'w.hintPayout' : 'w.hint');
+    $('#r3 h2').textContent = t(po ? 'w.step3Payout' : 'w.step3');
+    if (po) {
+      $('#payoutLabel').textContent = t(`po.${po}.label`);
+      $('#payoutTo').placeholder = t(`po.${po}.ph`);
+      $('#payoutTo').type = po === 'paypal' ? 'email' : 'text';
+      $('#payoutHint').textContent = t(`po.${po}.hint`);
+      try { $('#payoutTo').value = localStorage.getItem(`payout_${po}`) || ''; } catch {}
+    }
     try {
       $('#name').value ||= state.user?.name || localStorage.getItem('name') || '';
       $('#email').value ||= state.user?.email || localStorage.getItem('email') || '';
@@ -204,15 +220,22 @@ $('#r3').addEventListener('submit', async (e) => {
   const email = $('#email').value.trim();
   if (!name) return ($('#err3').textContent = t('err.name'));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ($('#err3').textContent = t('err.email'));
+  const po = state.shop.payout;
+  let payoutTo = $('#payoutTo').value.trim();
+  if (po === 'paypal' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payoutTo)) return ($('#err3').textContent = t('err.paypal'));
+  if (po === 'cashapp') {
+    if (payoutTo && !payoutTo.startsWith('$')) payoutTo = '$' + payoutTo;
+    if (!/^\$(?=[A-Za-z0-9_]*[A-Za-z])[A-Za-z0-9_]{1,20}$/.test(payoutTo)) return ($('#err3').textContent = t('err.cashtag'));
+  }
   const btn = e.target.querySelector('button[type=submit]');
   btn.disabled = true;
   try {
     const r = await api('/api/redeem', {
       method: 'POST',
-      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name, email, lang: getLang() },
+      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name, email, payoutTo: po ? payoutTo : undefined, lang: getLang() },
     });
-    try { localStorage.setItem('name', name); localStorage.setItem('email', email); } catch {}
-    $('#doneText').innerHTML = t('w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
+    try { localStorage.setItem('name', name); localStorage.setItem('email', email); if (po) localStorage.setItem(`payout_${po}`, payoutTo); } catch {}
+    $('#doneText').innerHTML = t(r.payout ? 'w.doneTextPayout' : 'w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
     $('#doneStatus').href = `/status?id=${r.id}`;
     state.shop = null;
     state.amount = 0;

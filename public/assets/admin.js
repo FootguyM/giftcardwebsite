@@ -104,7 +104,7 @@ function renderReds() {
         ? `<div class="delivered-info"><span><b>${esc(r.delivery.voucher)}</b>${r.delivery.pin ? ` · PIN ${esc(r.delivery.pin)}` : ''}${r.delivery.note ? ` · ${esc(r.delivery.note)}` : ''}</span>
              <button class="linkbtn" data-undo="${r.id}">${esc(t('admin.undo'))}</button></div>`
         : `<form data-deliver="${r.id}">
-             <input name="voucher" required placeholder="${esc(t('admin.voucher'))}">
+             <input name="voucher" required placeholder="${esc(t(r.payout ? 'admin.voucherPayout' : 'admin.voucher'))}">
              <input name="pin" placeholder="${esc(t('admin.pin'))}">
              <input name="note" placeholder="${esc(t('admin.dNote'))}">
              <button class="btn small accent" type="submit">${esc(t('admin.send'))}</button>
@@ -114,6 +114,7 @@ function renderReds() {
         <div class="red-head">
           <div>
             <div class="red-title">${esc(r.shopName)} · ${esc(money(r.value, r.currency))}</div>
+            ${r.payoutTo ? `<div class="payout-to">${esc(t(`po.${r.payout}.to`))}: <b>${esc(r.payoutTo)}</b> <button class="linkbtn" type="button" data-copyto="${esc(r.payoutTo)}">${esc(t('copy'))}</button></div>` : ''}
             <div class="red-sub">${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${esc(r.lang.toUpperCase())}${r.walletId ? ` · ${esc(t('admin.wallet'))} <a class="code" href="/wallet?id=${r.walletId}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${r.walletId.slice(0, 8)}</a>` : r.code ? ` · <span class="code">${esc(r.code)}</span>` : ''}</div>
             <div class="red-sub">${esc(when)} · <a href="/status?id=${r.id}" target="_blank">${esc(t('admin.statusPage'))}</a></div>
           </div>
@@ -273,6 +274,8 @@ $('#reds').addEventListener('submit', async (e) => {
 });
 
 $('#reds').addEventListener('click', async (e) => {
+  const cp = e.target.closest('[data-copyto]');
+  if (cp) return copyText(cp.dataset.copyto, cp);
   const b = e.target.closest('[data-undo],[data-cancel]');
   if (!b) return;
   const action = b.dataset.cancel ? 'cancel' : 'undo';

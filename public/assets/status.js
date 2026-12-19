@@ -22,7 +22,7 @@ function render() {
   const d = data.delivery || {};
 
   const rows = [
-    ['status.voucher', d.voucher],
+    [data.payout ? 'status.voucherPayout' : 'status.voucher', d.voucher],
     ['status.pin', d.pin],
     ['status.note', d.note],
   ]
@@ -46,9 +46,9 @@ function render() {
         ? `<p>${esc(t('status.canceledText'))}</p>`
         : delivered
         ? `<div class="voucher-box">${rows}</div>
-           <div class="row" style="justify-content:space-between"><p class="meta" style="margin:0">${esc(t('status.deliveredText'))}</p>
+           <div class="row" style="justify-content:space-between"><p class="meta" style="margin:0">${esc(t(data.payout ? 'status.deliveredPayout' : 'status.deliveredText'))}</p>
            <button class="btn small ghost" id="cp">${esc(t('copy'))}</button></div>`
-        : `<p>${t('status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
+        : `<p>${t(data.payout ? 'status.pendingPayout' : 'status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
            <p class="meta">${esc(t('status.bookmark'))}</p>`
     }${walletLink}`;
   const cp = box.querySelector('#cp');

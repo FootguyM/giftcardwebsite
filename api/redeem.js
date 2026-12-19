@@ -6,6 +6,24 @@ import { loadWallet, newId, toCents, logCmd } from '../lib/wallet.js';
 import { assertWalletAccess } from '../lib/auth.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Cash App $Cashtag: $ + 1–20 Zeichen, mindestens ein Buchstabe
+const CASHTAG_RE = /^\$(?=[A-Za-z0-9_]*[A-Za-z])[A-Za-z0-9_]{1,20}$/;
+
+function payoutTarget(shop, raw) {
+  if (!shop.payout) return null;
+  let v = String(raw || '').trim();
+  if (shop.payout === 'paypal') {
+    v = v.toLowerCase();
+    if (!EMAIL_RE.test(v) || v.length > 200) throw fail(400, 'paypal');
+    return v;
+  }
+  if (shop.payout === 'cashapp') {
+    if (v && !v.startsWith('$')) v = '$' + v;
+    if (!CASHTAG_RE.test(v)) throw fail(400, 'cashtag');
+    return v;
+  }
+  return null;
+}
 
 // Guthaben → Gutschein für einen Shop (Zustellung innerhalb von SITE.deliveryDays Tagen)
 export default handler(['POST'], async (req, res) => {
@@ -22,6 +40,7 @@ export default handler(['POST'], async (req, res) => {
   const email = str(body.email, 200).toLowerCase();
   if (!EMAIL_RE.test(email)) throw fail(400, 'email');
   const lang = body.lang === 'en' ? 'en' : 'de';
+  const payoutTo = payoutTarget(shop, body.payoutTo);
 
   // Atomar abbuchen; bei zu wenig Guthaben sofort zurückbuchen
   const after = Number(await cmd('DECRBY', `wbal:${wallet.id}`, cents));
@@ -40,6 +59,8 @@ export default handler(['POST'], async (req, res) => {
     currency: SITE.currency,
     shop: shop.id,
     shopName: shop.name,
+    payout: shop.payout || null,
+    payoutTo,
     name,
     email,
     lang,
@@ -56,5 +77,5 @@ export default handler(['POST'], async (req, res) => {
   const statusUrl = `${baseUrl(req)}/status?id=${id}`;
   const mailed = await mailRedeemed(red, statusUrl);
 
-  send(res, 200, { ok: true, id, statusUrl, mailed, value: red.value, currency: red.currency, shopName: shop.name, dueAt: red.dueAt, balance: after });
+  send(res, 200, { ok: true, id, statusUrl, mailed, value: red.value, currency: red.currency, shopName: shop.name, payout: red.payout, dueAt: red.dueAt, balance: after });
 });

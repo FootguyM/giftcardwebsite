@@ -383,3 +383,7 @@ main.wallet .tabs button { flex: 1; white-space: nowrap; padding: 9px 6px; }
   .top nav a.account-link { font-size: 13px; padding: 4px 9px; }
   .lang-switch button { padding: 3px 8px; font-size: 12px; }
 }
+
+.payout-to { font-size: 14px; margin-top: 4px; }
+.payout-to b { font-family: var(--mono); }
+.shops.all { max-height: none; overflow: visible; }
