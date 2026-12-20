@@ -322,6 +322,21 @@ $('#csv').addEventListener('click', () => {
 
 window.addEventListener('langchange', render);
 
+// ---- Handy: Tabellen als Karten, jede Zelle bekommt ihre Spaltenüberschrift ----
+function labelCells() {
+  document.querySelectorAll('.tablewrap table').forEach((tb) => {
+    const heads = [...tb.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    tb.querySelectorAll('tbody tr').forEach((tr) => {
+      const cells = [...tr.children];
+      if (cells.length !== heads.length) return;
+      cells.forEach((td, i) => {
+        if (td.dataset.l !== heads[i]) td.dataset.l = heads[i] || '';
+      });
+    });
+  });
+}
+new MutationObserver(labelCells).observe(document.body, { childList: true, subtree: true });
+
 // ---- Start ----
 initLangSwitch();
 api('/api/config')
