@@ -1,6 +1,6 @@
-// Alte Adressen sind abgeschaltet – die Seite ist nur noch unter wkarte.vercel.app erreichbar.
+// Alte Adressen sind abgeschaltet – die Seite ist nur noch unter wahlkarte-de.vercel.app erreichbar.
 // Die Domains bleiben am Projekt hängen, damit niemand anderes sie übernehmen kann.
-const OLD_HOSTS = ['wahlkartee.vercel.app', 'wahlkarte.vercel.app', 'wunschschein.vercel.app', 'giftcardwebsite.vercel.app'];
+const OLD_HOSTS = ['wkarte.vercel.app', 'wahlkartee.vercel.app', 'wahlkarte.vercel.app', 'wunschschein.vercel.app', 'giftcardwebsite.vercel.app'];
 
 const PAGE = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nicht mehr verfügbar</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f2ea;color:#2a2420;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px}h1{font-size:24px;margin:0 0 8px}p{margin:0;color:#6f655c}</style></head>
