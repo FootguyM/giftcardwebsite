@@ -65,12 +65,11 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 - Offene Codes können gesperrt werden, CSV-Export für alle Codes
 
 **Bestellungen**
-- Offene zuerst, sortiert nach Frist; **überfällige** (interne Frist: 3 Tage, siehe `deliveryDays`) rot markiert
+- Offene zuerst, sortiert nach Frist; **überfällige** (Frist: 12 Stunden, siehe `deliveryHours`; Kunden sehen „Ausstehend – kann bis zu 12 Stunden dauern“) rot markiert
 - Gutscheincode/Link + optional PIN und Hinweis eintragen → *Als zugestellt markieren* → erscheint sofort auf der Status-Seite und im Verlauf der Person
 - *Stornieren & erstatten* bucht den Betrag zurück aufs Guthabenkonto; *Zurücksetzen* macht eine Zustellung rückgängig
 
 **Konten**
-- **Alle Konten werden manuell geprüft:** Jedes Guthabenkonto (mit oder ohne Benutzerkonto) kann sofort Codes aufladen, aber erst auszahlen, wenn du es freigibst. Bis dahin sieht die Person auf ihrer Guthaben-Seite den Hinweis „Dein Konto wird geprüft“. Wartende Konten stehen oben mit *Prüfung offen*; die Zahl am Reiter zeigt, wie viele es sind. *Freigeben* schaltet das Auszahlen frei, *Freigabe entziehen* sperrt es wieder. Das gilt auch für Konten, die es schon vor dieser Funktion gab.
 - Zeigt Inhaber (Name, E-Mail) bei Benutzerkonten; *Passwort zurücksetzen* erzeugt ein neues Einmal-Passwort, das du weitergibst
 - Alle Guthabenkonten mit aktuellem Stand; *Öffnen* zeigt das Konto, ohne es in deinem Browser zu speichern
 

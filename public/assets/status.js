@@ -48,7 +48,7 @@ function render() {
         ? `<div class="voucher-box">${rows}</div>
            <div class="row" style="justify-content:space-between"><p class="meta" style="margin:0">${esc(t(data.payout ? 'status.deliveredPayout' : 'status.deliveredText'))}</p>
            <button class="btn small ghost" id="cp">${esc(t('copy'))}</button></div>`
-        : `<p>${t(data.payout ? 'status.pendingPayout' : 'status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
+        : `<p><span class="status-note">${esc(t('status.pendingNote'))}</span></p><p>${t(data.payout ? 'status.pendingPayout' : 'status.pendingText', { date: esc(fmtDate(data.dueAt)) })}</p>
            <p class="meta">${esc(t('status.bookmark'))}</p>`
     }${walletLink}`;
   const cp = box.querySelector('#cp');

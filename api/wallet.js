@@ -1,7 +1,7 @@
 import { cmd } from '../lib/redis.js';
 import { handler, send, query, isAdmin } from '../lib/http.js';
 import { assertWalletAccess } from '../lib/auth.js';
-import { loadWallet, balance, isVerified } from '../lib/wallet.js';
+import { loadWallet, balance } from '../lib/wallet.js';
 import { SITE } from '../lib/config.js';
 
 export default handler(['GET'], async (req, res) => {
@@ -27,7 +27,6 @@ export default handler(['GET'], async (req, res) => {
     currency: SITE.currency,
     minAmount: SITE.minAmount,
     owned: Boolean(owner),
-    verified: isVerified(w),
     events,
     redemptions,
   });

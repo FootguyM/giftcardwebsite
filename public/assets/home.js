@@ -89,9 +89,9 @@ async function init() {
   try {
     config = await api('/api/config');
   } catch {
-    config = { name: 'Wahlkarte', deliveryDays: 3, currency: 'EUR', shops: [], regions: [] };
+    config = { name: 'Wahlkarte', deliveryHours: 12, currency: 'EUR', shops: [], regions: [] };
   }
-  setGlobals({ days: config.deliveryDays, n: config.shops.length });
+  setGlobals({ hours: config.deliveryHours, n: config.shops.length });
   document.querySelectorAll('.site-name').forEach((el) => (el.textContent = config.name));
   document.title = `${config.name} – ${t('hero.kicker')}`;
   $('#artValue').textContent = money(50, config.currency, { approx: false }).replace(/[.,]00/, '');

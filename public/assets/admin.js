@@ -153,26 +153,19 @@ function renderCodes() {
 }
 
 function renderWallets() {
-  const waiting = wallets.filter((w) => !w.verified).length;
-  $('#reviewCount').hidden = !waiting;
-  $('#reviewCount').textContent = waiting;
   if (!wallets.length) {
     $('#wallets').innerHTML = `<tr><td colspan="5" class="empty">${esc(t('admin.empty'))}</td></tr>`;
     return;
   }
   $('#wallets').innerHTML = [...wallets]
-    // Konten, die auf Prüfung warten, zuerst
-    .sort((a, b) => (a.verified - b.verified) || (b.balance - a.balance))
+    .sort((a, b) => b.balance - a.balance)
     .map(
       (w) => `<tr>
-        <td class="code">${esc(w.id.slice(0, 8))}…${w.verified ? '' : `<br><span class="pill pending">${esc(t('admin.review'))}</span>`}</td>
+        <td class="code">${esc(w.id.slice(0, 8))}…</td>
         <td>${w.owner ? `${esc(w.owner.name)}<br><a href="mailto:${esc(w.owner.email)}" class="meta">${esc(w.owner.email)}</a>` : `<span class="meta">${esc(t('admin.noOwner'))}</span>`}</td>
         <td><b>${esc(cents(w.balance))}</b></td>
         <td style="white-space:nowrap">${esc(fmtDate(w.createdAt, { dateStyle: 'short' }))}</td>
         <td style="text-align:right;white-space:nowrap">
-          ${w.verified
-            ? `<button class="btn small ghost" data-verify="${w.id}" data-v="0">${esc(t('admin.unverify'))}</button>`
-            : `<button class="btn small accent" data-verify="${w.id}" data-v="1">${esc(t('admin.verify'))}</button>`}
           ${w.owner ? `<button class="btn small ghost" data-reset="${w.owner.id}" data-email="${esc(w.owner.email)}">${esc(t('admin.resetPw'))}</button>` : ''}
           <a class="btn small ghost" href="/wallet?id=${w.id}&view=1#key=${encodeURIComponent(key)}" target="_blank" rel="noopener">${esc(t('admin.openWallet'))}</a>
         </td>
@@ -182,22 +175,6 @@ function renderWallets() {
 }
 
 $('#wallets').addEventListener('click', async (e) => {
-  const v = e.target.closest('[data-verify]');
-  if (v) {
-    const verified = v.dataset.v === '1';
-    if (!verified && !confirm(t('admin.unverifyConfirm'))) return;
-    v.disabled = true;
-    try {
-      await api('/api/admin/wallets', { method: 'POST', key, body: { action: 'verify', walletId: v.dataset.verify, verified } });
-      const w = wallets.find((x) => x.id === v.dataset.verify);
-      if (w) w.verified = verified;
-      renderWallets();
-    } catch (err) {
-      v.disabled = false;
-      alert(errText(err));
-    }
-    return;
-  }
   const b = e.target.closest('[data-reset]');
   if (!b) return;
   if (!confirm(t('admin.resetConfirm', { email: b.dataset.email }))) return;

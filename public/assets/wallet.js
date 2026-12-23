@@ -24,9 +24,7 @@ function minCents() {
   return (state.wallet?.minAmount ?? 5) * 100;
 }
 
-// Neue Konten: erst nach manueller Freigabe auszahlen
-const inReview = () => state.wallet?.verified === false;
-const canRedeem = () => !inReview() && state.wallet && state.wallet.balance >= minCents();
+const canRedeem = () => state.wallet && state.wallet.balance >= minCents();
 
 function render() {
   const w = state.wallet;
@@ -41,15 +39,10 @@ function render() {
   setGlobals({ min: money(w.minAmount, w.currency) });
 
   const tooLow = w.balance < minCents();
-  const review = inReview();
-  $('#review').hidden = !review;
-  $('#reviewPill').hidden = !review;
-  $('#r-empty').hidden = !tooLow || review;
+  $('#r-empty').hidden = !tooLow;
   $('#r-emptyText').textContent = w.balance <= 0 ? t('w.empty') : t('w.tooLow');
   const steps = ['r1', 'r2', 'r3'];
-  if (review) {
-    [...steps, 'r4'].forEach((x) => ($(`#${x}`).hidden = true));
-  } else if (tooLow) {
+  if (tooLow) {
     steps.forEach((x) => ($(`#${x}`).hidden = true));
   } else if ([...steps, 'r4'].every((x) => $(`#${x}`).hidden)) {
     go(1);
@@ -137,8 +130,8 @@ function renderHistory() {
         sign = '−';
         if (r) {
           const st = r.status === 'pending' && r.dueAt < Date.now() ? 'pending' : r.status;
-          const label = { pending: t('status.processing'), delivered: t('status.delivered'), canceled: t('status.canceled') }[st];
-          extra = `<span class="pill ${st}">${esc(label)}</span> <a href="/status?id=${r.id}">${esc(t('w.open'))}</a>`;
+          const label = { pending: t('status.pendingNote'), delivered: t('status.delivered'), canceled: t('status.canceled') }[st];
+          extra = `<span class="${st === 'pending' ? 'status-note' : `pill ${st}`}">${esc(label)}</span> <a href="/status?id=${r.id}">${esc(t('w.open'))}</a>`;
         }
       }
       return `<li>
@@ -247,6 +240,7 @@ $('#r3').addEventListener('submit', async (e) => {
     });
     try { if (!po) localStorage.setItem('name', name); if (po !== 'paypal') localStorage.setItem('email', email); if (po) localStorage.setItem(`payout_${po}`, payoutTo); } catch {}
     $('#doneText').innerHTML = t(r.payout ? 'w.doneTextPayout' : 'w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
+    $('#doneText').insertAdjacentHTML('afterbegin', `<span class="status-note" style="margin-bottom:10px">${esc(t('status.pendingNote'))}</span><br>`);
     $('#doneStatus').href = `/status?id=${r.id}`;
     state.shop = null;
     state.amount = 0;
@@ -310,10 +304,6 @@ document.querySelectorAll('.nav-payout').forEach((a) =>
   }),
 );
 $('#payNow').addEventListener('click', openPayout);
-$('#reviewTopup').addEventListener('click', () => {
-  showTab('topup');
-  $('#code').focus();
-});
 $('#forget').addEventListener('click', () => {
   if (!confirm(t('w.forgetConfirm'))) return;
   setWalletId('');
@@ -336,8 +326,8 @@ function renderAccountBoxes() {
 // ---------- Start ----------
 async function init() {
   initLangSwitch();
-  try { state.config = await api('/api/config'); } catch { state.config = { name: 'Wahlkarte', deliveryDays: 3, shops: [] }; }
-  setGlobals({ days: state.config.deliveryDays });
+  try { state.config = await api('/api/config'); } catch { state.config = { name: 'Wahlkarte', deliveryHours: 12, shops: [] }; }
+  setGlobals({ hours: state.config.deliveryHours });
   initCurrency(state.config.rates);
   // Land für die Shop-Auswahl: zuletzt gewählt, sonst nach Gerät, sonst alle
   let savedRegion = null;

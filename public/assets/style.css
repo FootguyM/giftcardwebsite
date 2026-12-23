@@ -316,7 +316,6 @@ main.wallet { max-width: 680px; padding-top: 24px; }
   border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 0 0 44px rgba(255, 255, 255, .03), 0 0 0 88px rgba(255, 255, 255, .02);
 }
 .giftmark::after { content: none; }
-.review-pill { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 196, 87, .18); color: #ffd58a; border: 1px solid rgba(255, 196, 87, .35); }
 #flash { margin: 0 0 14px; }
 .approx-input { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 1em; }
 .cur-note { font-size: 12px; margin: -8px 0 16px; }
@@ -324,6 +323,8 @@ main.wallet { max-width: 680px; padding-top: 24px; }
 .history { list-style: none; margin: 0; padding: 0; }
 .history li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .history li:last-child { border-bottom: 0; }
+.history li > div:first-child { flex: 1; min-width: 0; }
+.history .h-amount { flex: none; }
 .history .h-title { font-weight: 600; }
 .history .meta { font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
 .history .h-amount { font: 700 17px var(--sans); white-space: nowrap; letter-spacing: -.01em; }
@@ -348,11 +349,6 @@ main.wallet { max-width: 680px; padding-top: 24px; }
   display: grid; place-items: center; margin: 0 auto 16px; font-size: 28px; font-weight: 700;
 }
 .done p { color: var(--muted); }
-
-/* Konto in Prüfung */
-.review { background: var(--warn-soft); border: 1px solid #f3dfb6; border-radius: 14px; padding: 20px 22px; margin-bottom: 4px; }
-.review h2 { margin: 0 0 6px !important; color: var(--warn); font-size: 19px !important; }
-.review p { margin: 0 0 16px; line-height: 1.55; color: #5c4210; }
 
 /* ---------- Reiter ---------- */
 .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; background: #e9ecf1; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
@@ -498,3 +494,8 @@ td.code { font: 600 14px var(--mono); letter-spacing: .06em; white-space: nowrap
   .lang-switch button { padding: 3px 8px; font-size: 12px; }
   .balance-card { flex-wrap: wrap; gap: 16px; }
 }
+
+/* Hinweis bei ausstehenden Auszahlungen */
+.status-note { display: inline-flex; align-items: baseline; gap: 7px; color: var(--warn); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.status-note::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e0a100; box-shadow: 0 0 0 3px rgba(224, 161, 0, .18); transform: translateY(-1px); }
+.history .meta .status-note { flex-basis: 100%; }

@@ -2,7 +2,6 @@ import { randomInt } from 'node:crypto';
 import { cmd } from '../../lib/redis.js';
 import { handler, send, requireAdmin, readJson, fail } from '../../lib/http.js';
 import { getUser, saveUser, hashPassword } from '../../lib/auth.js';
-import { loadWallet, isVerified } from '../../lib/wallet.js';
 
 export default handler(['GET', 'POST'], async (req, res) => {
   requireAdmin(req);
@@ -10,15 +9,6 @@ export default handler(['GET', 'POST'], async (req, res) => {
   // Passwort eines Benutzers zurücksetzen → Admin bekommt ein neues Einmal-Passwort
   if (req.method === 'POST') {
     const body = await readJson(req);
-    // Konto für Auszahlungen freigeben bzw. Freigabe entziehen
-    if (body.action === 'verify') {
-      const w = await loadWallet(body.walletId);
-      w.verified = Boolean(body.verified);
-      if (w.verified) w.verifiedAt = Date.now();
-      else delete w.verifiedAt;
-      await cmd('SET', `wallet:${w.id}`, JSON.stringify(w));
-      return send(res, 200, { ok: true, verified: w.verified });
-    }
     if (body.action !== 'resetPassword') throw fail(400, 'action');
     const user = await getUser(String(body.userId || ''));
     if (!user) throw fail(404, 'notfound');
@@ -51,8 +41,7 @@ export default handler(['GET', 'POST'], async (req, res) => {
       const owner = owners[i] ? users[owners[i]] || null : null;
       // Geräte-Konten, deren Guthaben schon aufs Benutzerkonto übertragen wurde, ausblenden
       if (owner && owner.mainWallet !== id && !Number(bals[i])) return null;
-      const meta = JSON.parse(metas[i]);
-      return { ...meta, verified: isVerified(meta), balance: Number(bals[i] || 0), owner };
+      return { ...JSON.parse(metas[i]), balance: Number(bals[i] || 0), owner };
     })
     .filter(Boolean);
   send(res, 200, { wallets });
