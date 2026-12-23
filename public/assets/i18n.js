@@ -86,7 +86,7 @@ const DICT = {
     'how.2d': 'Lass das Guthaben stehen, so lange du willst – es verfällt nicht.',
     'how.3t': 'Gutschein oder Auszahlung wählen',
     'how.3d': 'Tausche beliebige Beträge gegen einen Gutschein oder lass dir das Geld per PayPal oder Cash App auszahlen.',
-    'footer': '© 2026 Wahlkarte Vercel · Fragen zu deinem Code? Wende dich an die Person, von der du ihn bekommen hast.',
+    'footer': '© 2026 Wahlkarte · Fragen zu deinem Code? Wende dich an die Person, von der du ihn bekommen hast.',
 
     'w.title': 'Dein Guthaben',
     'w.available': 'Verfügbar',
@@ -209,7 +209,6 @@ const DICT = {
     'admin.revoke': 'Sperren',
     'admin.revokeConfirm': 'Code {code} wirklich sperren? Er kann danach nicht mehr aufgeladen werden.',
     'admin.copyCode': 'Code',
-    'admin.copyRedeemLink': 'Auflade-Link',
     'admin.empty': 'Noch nichts da.',
     'admin.pending': 'Offen',
     'admin.overdue': 'Überfällig',
@@ -316,7 +315,7 @@ const DICT = {
     'how.2d': 'Keep your balance as long as you like – it does not expire.',
     'how.3t': 'Pick a voucher or payout',
     'how.3d': 'Swap any amount for a voucher or get it paid out via PayPal or Cash App.',
-    'footer': '© 2026 Wahlkarte Vercel · Questions about your code? Contact the person who gave it to you.',
+    'footer': '© 2026 Wahlkarte · Questions about your code? Contact the person who gave it to you.',
 
     'w.title': 'Your balance',
     'w.available': 'Available',
@@ -439,7 +438,6 @@ const DICT = {
     'admin.revoke': 'Revoke',
     'admin.revokeConfirm': 'Really revoke code {code}? It can no longer be used afterwards.',
     'admin.copyCode': 'Code',
-    'admin.copyRedeemLink': 'Top-up link',
     'admin.empty': 'Nothing here yet.',
     'admin.pending': 'Open',
     'admin.overdue': 'Overdue',

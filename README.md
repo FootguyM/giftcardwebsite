@@ -61,7 +61,7 @@ Der Schlüssel steht hinter dem `#` und wird deshalb nie an den Server oder in L
 
 **Codes**
 - Anzahl (1–200), Wert und Notiz eingeben → *Codes erzeugen*
-- Jeder Code hat einen **Auflade-Link** (`/?code=XXXX-XXXX-XXXX`), bei dem der Code schon eingetragen ist – praktisch zum Verschicken
+- Beim Erzeugen werden **nur die Codes** ausgegeben (keine Links) – zum Kopieren oder als CSV
 - Offene Codes können gesperrt werden, CSV-Export für alle Codes
 
 **Bestellungen**

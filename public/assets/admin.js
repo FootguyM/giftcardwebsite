@@ -144,8 +144,7 @@ function renderCodes() {
         <td style="white-space:nowrap;text-align:right">
           <button class="btn small ghost" data-copy="${esc(c.code)}">${esc(t('admin.copyCode'))}</button>
           ${c.status === 'open'
-            ? `<button class="btn small ghost" data-copylink="${esc(c.code)}">${esc(t('admin.copyRedeemLink'))}</button>
-               <button class="btn small ghost" data-revoke="${esc(c.code)}">${esc(t('admin.revoke'))}</button>`
+            ? `<button class="btn small ghost" data-revoke="${esc(c.code)}">${esc(t('admin.revoke'))}</button>`
             : ''}
         </td>
       </tr>`,
@@ -238,7 +237,7 @@ $('#gen').addEventListener('submit', async (e) => {
       body: { action: 'generate', count: $('#gCount').value, value: $('#gValue').value, note: $('#gNote').value },
     });
     lastNew = r.codes;
-    $('#newList').value = lastNew.map((c) => `${c.code}  ${location.origin}/?code=${c.code}`).join('\n');
+    $('#newList').value = lastNew.map((c) => c.code).join('\n');
     $('#newcodes').hidden = false;
     codes = [...r.codes, ...codes];
     render();
@@ -256,7 +255,6 @@ $('#codes').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.copy) return copyText(b.dataset.copy, b);
-  if (b.dataset.copylink) return copyText(`${location.origin}/?code=${b.dataset.copylink}`, b);
   if (b.dataset.revoke) {
     if (!confirm(t('admin.revokeConfirm', { code: b.dataset.revoke }))) return;
     try {
@@ -309,8 +307,8 @@ $('#reds').addEventListener('click', async (e) => {
 });
 
 $('#csv').addEventListener('click', () => {
-  const rows = [['code', 'value', 'currency', 'status', 'note', 'created', 'redeem_link']].concat(
-    codes.map((c) => [c.code, c.value, c.currency, c.status, c.note || '', new Date(c.createdAt).toISOString(), `${location.origin}/?code=${c.code}`]),
+  const rows = [['code', 'value', 'currency', 'status', 'note', 'created']].concat(
+    codes.map((c) => [c.code, c.value, c.currency, c.status, c.note || '', new Date(c.createdAt).toISOString()]),
   );
   const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
   const a = document.createElement('a');
