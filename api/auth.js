@@ -1,4 +1,5 @@
-import { cmd, pipeline } from '../lib/redis.js';
+import { cmd, pipeline, tx } from '../lib/redis.js';
+import { withLock } from '../lib/lock.js';
 import { handler, send, readJson, rateLimit, fail, str } from '../lib/http.js';
 import {
   EMAIL_RE, hashPassword, checkPassword, validatePassword, getUserByEmail, saveUser, publicUser,
@@ -11,19 +12,18 @@ async function mergeDeviceWallet(deviceWalletId, user) {
   if (!deviceWalletId || deviceWalletId === user.walletId || !(await walletExists(deviceWalletId))) return 0;
   const claimed = await cmd('SET', `wowner:${deviceWalletId}`, user.id, 'NX');
   if (claimed !== 'OK') return 0;
-  const bal = Number((await cmd('GET', `wbal:${deviceWalletId}`)) || 0);
-  if (bal <= 0) return 0;
-  const left = Number(await cmd('DECRBY', `wbal:${deviceWalletId}`, bal));
-  if (left < 0) {
-    await cmd('INCRBY', `wbal:${deviceWalletId}`, bal);
-    return 0;
-  }
-  await pipeline([
-    ['INCRBY', `wbal:${user.walletId}`, bal],
-    logCmd(user.walletId, { type: 'transfer', amount: bal }),
-    logCmd(deviceWalletId, { type: 'transferOut', amount: bal }),
-  ]);
-  return bal;
+  // Unter derselben Sperre wie Auszahlungen: kein Guthaben kann dabei verloren gehen oder doppelt entstehen
+  return withLock(`wallet:${deviceWalletId}`, async () => {
+    const bal = Number((await cmd('GET', `wbal:${deviceWalletId}`)) || 0);
+    if (bal <= 0) return 0;
+    await tx([
+      ['DECRBY', `wbal:${deviceWalletId}`, bal],
+      ['INCRBY', `wbal:${user.walletId}`, bal],
+      logCmd(user.walletId, { type: 'transfer', amount: bal }),
+      logCmd(deviceWalletId, { type: 'transferOut', amount: bal }),
+    ]);
+    return bal;
+  });
 }
 
 export default handler(['GET', 'POST'], async (req, res) => {

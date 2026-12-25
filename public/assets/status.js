@@ -15,7 +15,7 @@ function render() {
   if (!data) return;
   const delivered = data.status === 'delivered';
   const canceled = data.status === 'canceled';
-  const walletId = data.walletId || getWalletId();
+  const walletId = getWalletId();
   const walletLink = walletId ? `<p style="margin:20px 0 0"><a class="btn ghost small" href="/wallet?id=${esc(walletId)}">${esc(t('w.toWallet'))}</a></p>` : '';
   const steps = [t('status.received'), t('status.processing'), canceled ? t('status.canceled') : t('status.delivered')];
   const active = delivered || canceled ? 3 : 2;

@@ -146,7 +146,9 @@ const DICT = {
 
     'err.invalid': 'Diesen Code kennen wir leider nicht. Bitte prüfe deine Eingabe.',
     'err.redeemed': 'Dieser Code wurde bereits aufgeladen.',
-    'err.rate_limited': 'Zu viele Versuche. Bitte versuche es in einer Stunde erneut.',
+    'err.revoked': 'Dieser Code wurde deaktiviert und kann nicht mehr aufgeladen werden.',
+    'err.busy': 'Gerade läuft schon ein Vorgang für dieses Guthaben. Bitte versuche es in ein paar Sekunden noch einmal.',
+    'err.rate_limited': 'Zu viele ungültige Versuche. Bitte warte eine Stunde und versuche es dann erneut.',
     'err.email': 'Bitte gib eine gültige E-Mail-Adresse ein.',
     'err.name': 'Bitte gib deinen Namen ein.',
     'err.shop': 'Bitte wähle einen Shop.',
@@ -367,7 +369,9 @@ const DICT = {
 
     'err.invalid': "We don't recognise this code. Please check your input.",
     'err.redeemed': 'This code has already been used.',
-    'err.rate_limited': 'Too many attempts. Please try again in an hour.',
+    'err.revoked': 'This code has been deactivated and can no longer be used.',
+    'err.busy': 'Another action for this balance is in progress. Please try again in a few seconds.',
+    'err.rate_limited': 'Too many invalid attempts. Please wait an hour and try again.',
     'err.email': 'Please enter a valid email address.',
     'err.name': 'Please enter your name.',
     'err.shop': 'Please pick a shop.',
@@ -575,7 +579,25 @@ export function shopHue(id) {
 export function getWalletId() {
   try { return localStorage.getItem('walletId') || ''; } catch { return ''; }
 }
+// Zufällige ID im selben Format wie die Server-IDs (für ein neues Konto beim ersten Aufladen
+// und für Anfrage-IDs, damit eine Wiederholung nichts doppelt bucht)
+export function randomId() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+// Vorgeschlagene ID für das neue Konto dieses Geräts – bleibt gleich, bis das erste Aufladen klappt
+export function pendingWalletId() {
+  try {
+    let id = localStorage.getItem('pendingWalletId');
+    if (!/^[a-f0-9]{32}$/.test(id || '')) { id = randomId(); localStorage.setItem('pendingWalletId', id); }
+    return id;
+  } catch {
+    return randomId();
+  }
+}
 export function setWalletId(id) {
+  try { if (id) localStorage.removeItem('pendingWalletId'); } catch {}
   try { id ? localStorage.setItem('walletId', id) : localStorage.removeItem('walletId'); } catch {}
 }
 export const cents = (c, currency = 'EUR', opts) => money(c / 100, currency, opts);

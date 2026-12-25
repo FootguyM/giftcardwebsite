@@ -1,5 +1,5 @@
 import {
-  t, apply, initLangSwitch, setGlobals, getLang, api, errText, money, cents, fmtDate, copyText, esc,
+  t, apply, initLangSwitch, setGlobals, getLang, api, errText, money, cents, fmtDate, copyText, esc, randomId,
   getWalletId, setWalletId, shopTile, approxText, initCurrency, getDisplayCur, initAccountNav, logout,
 } from './i18n.js';
 
@@ -213,6 +213,7 @@ $('#r2').addEventListener('submit', (e) => {
   if (!(c >= minCents())) return ($('#err2').textContent = t('err.amount'));
   if (c > state.wallet.balance) return ($('#err2').textContent = t('err.balance'));
   state.amount = c;
+  state.requestId = randomId(); // neue Auszahlung → neue Anfrage-ID (Wiederholungen behalten sie)
   renderSummary();
   go(3);
 });
@@ -236,7 +237,7 @@ $('#r3').addEventListener('submit', async (e) => {
   try {
     const r = await api('/api/redeem', {
       method: 'POST',
-      body: { walletId: id, shop: state.shop.id, amount: state.amount / 100, name: po ? '' : name, email: po === 'paypal' ? '' : email, payoutTo: po ? payoutTo : undefined, lang: getLang() },
+      body: { walletId: id, requestId: state.requestId, shop: state.shop.id, amount: state.amount / 100, name: po ? '' : name, email: po === 'paypal' ? '' : email, payoutTo: po ? payoutTo : undefined, lang: getLang() },
     });
     try { if (!po) localStorage.setItem('name', name); if (po !== 'paypal') localStorage.setItem('email', email); if (po) localStorage.setItem(`payout_${po}`, payoutTo); } catch {}
     $('#doneText').innerHTML = t(r.payout ? 'w.doneTextPayout' : 'w.doneText', { shop: esc(r.shopName), value: money(r.value, r.currency), date: fmtDate(r.dueAt) });
@@ -244,6 +245,7 @@ $('#r3').addEventListener('submit', async (e) => {
     $('#doneStatus').href = `/status?id=${r.id}`;
     state.shop = null;
     state.amount = 0;
+    state.requestId = null;
     go(4);
     await load();
   } catch (err) {

@@ -19,7 +19,7 @@ export default handler(['GET', 'POST'], async (req, res) => {
     return send(res, 200, { ok: true, email: user.email, password });
   }
 
-  const ids = await cmd('LRANGE', 'wallets', 0, 4999);
+  const ids = [...new Set(await cmd('LRANGE', 'wallets', 0, 4999))];
   if (!ids.length) return send(res, 200, { wallets: [] });
   const [metas, bals, owners] = await Promise.all([
     cmd('MGET', ...ids.map((id) => `wallet:${id}`)),

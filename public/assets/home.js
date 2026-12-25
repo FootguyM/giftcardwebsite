@@ -1,5 +1,5 @@
 import {
-  t, apply, initLangSwitch, setGlobals, api, errText, money, cents, approxText, getWalletId, setWalletId, initCurrency,
+  t, apply, initLangSwitch, setGlobals, api, errText, money, cents, approxText, getWalletId, pendingWalletId, setWalletId, initCurrency,
   shopTile, shopHue, esc, initAccountNav,
 } from './i18n.js';
 
@@ -125,7 +125,7 @@ $('#topup').addEventListener('submit', async (e) => {
   const btn = e.target.querySelector('button');
   btn.disabled = true;
   try {
-    const r = await api('/api/topup', { method: 'POST', body: { code, walletId: getWalletId() || undefined } });
+    const r = await api('/api/topup', { method: 'POST', body: { code, walletId: getWalletId() || pendingWalletId() } });
     setWalletId(r.walletId);
     location.href = `/wallet?id=${r.walletId}&added=${r.added}${r.isNew ? '&new=1' : ''}`;
   } catch (err) {

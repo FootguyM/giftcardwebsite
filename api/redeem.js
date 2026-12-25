@@ -1,4 +1,5 @@
-import { cmd, pipeline } from '../lib/redis.js';
+import { cmd, tx } from '../lib/redis.js';
+import { withLock } from '../lib/lock.js';
 import { handler, send, readJson, fail, str, baseUrl } from '../lib/http.js';
 import { SITE, SHOPS } from '../lib/config.js';
 import { mailRedeemed } from '../lib/mail.js';
@@ -25,7 +26,22 @@ function payoutTarget(shop, raw) {
   return null;
 }
 
+// Antwort für eine (neue oder bereits vorhandene) Bestellung
+function reply(res, req, red, balanceAfter, mailed = false) {
+  send(res, 200, {
+    ok: true, id: red.id, statusUrl: `${baseUrl(req)}/status?id=${red.id}`, mailed,
+    value: red.value, currency: red.currency, shopName: red.shopName, payout: red.payout, dueAt: red.dueAt, balance: balanceAfter,
+  });
+}
+
 // Guthaben → Gutschein für einen Shop (Zustellung innerhalb von SITE.deliveryHours Stunden)
+//
+// Sicherheit gegen Doppel- und Fehlbuchungen:
+// - Pro Konto läuft immer nur eine Auszahlung gleichzeitig (Sperre).
+// - Guthaben prüfen, abbuchen und Bestellung anlegen passiert in einer Transaktion:
+//   entweder alles oder nichts – nie Abbuchung ohne Bestellung.
+// - Jede Auszahlung trägt eine Anfrage-ID vom Gerät. Kommt dieselbe Anfrage nochmal
+//   (Doppelklick, Netz-Wiederholung), wird die bestehende Bestellung zurückgegeben statt eine zweite angelegt.
 export default handler(['POST'], async (req, res) => {
   const body = await readJson(req);
   const wallet = await loadWallet(body.walletId);
@@ -43,12 +59,18 @@ export default handler(['POST'], async (req, res) => {
   if (!EMAIL_RE.test(email)) throw fail(400, 'email');
   const lang = body.lang === 'en' ? 'en' : 'de';
 
-  // Atomar abbuchen; bei zu wenig Guthaben sofort zurückbuchen
-  const after = Number(await cmd('DECRBY', `wbal:${wallet.id}`, cents));
-  if (after < 0) {
-    await cmd('INCRBY', `wbal:${wallet.id}`, cents);
-    throw fail(409, 'balance');
-  }
+  const requestId = /^[A-Za-z0-9_-]{8,64}$/.test(String(body.requestId || '')) ? String(body.requestId) : newId();
+  const idemKey = `idem:${wallet.id}:${requestId}`;
+
+  // Dieselbe Anfrage schon erledigt? → bestehende Bestellung zurückgeben
+  const existingFor = async () => {
+    const prevId = await cmd('GET', idemKey);
+    if (!prevId) return null;
+    const raw = await cmd('GET', `red:${prevId}`);
+    return raw ? JSON.parse(raw) : null;
+  };
+  const prev = await existingFor();
+  if (prev) return reply(res, req, prev, Number((await cmd('GET', `wbal:${wallet.id}`)) || 0));
 
   const id = newId();
   const now = Date.now();
@@ -69,14 +91,27 @@ export default handler(['POST'], async (req, res) => {
     dueAt: now + SITE.deliveryHours * 3_600_000,
     status: 'pending',
   };
-  await pipeline([
-    ['SET', `red:${id}`, JSON.stringify(red)],
-    ['LPUSH', 'reds', id],
-    logCmd(wallet.id, { type: 'redeem', amount: cents, redemptionId: id, shopName: shop.name }),
-  ]);
+  const result = await withLock(`wallet:${wallet.id}`, async () => {
+    // Innerhalb der Sperre nochmal prüfen (parallele Wiederholung)
+    const again = await existingFor();
+    if (again) return { red: again, after: Number((await cmd('GET', `wbal:${wallet.id}`)) || 0), repeat: true };
 
-  const statusUrl = `${baseUrl(req)}/status?id=${id}`;
-  const mailed = await mailRedeemed(red, statusUrl);
+    const bal = Number((await cmd('GET', `wbal:${wallet.id}`)) || 0);
+    if (bal < cents) throw fail(409, 'balance');
 
-  send(res, 200, { ok: true, id, statusUrl, mailed, value: red.value, currency: red.currency, shopName: shop.name, payout: red.payout, dueAt: red.dueAt, balance: after });
+    const out = await tx([
+      ['DECRBY', `wbal:${wallet.id}`, cents],
+      ['SET', `red:${id}`, JSON.stringify(red)],
+      ['LPUSH', 'reds', id],
+      logCmd(wallet.id, { type: 'redeem', amount: cents, redemptionId: id, shopName: shop.name }),
+      ['SET', idemKey, id, 'EX', 7 * 86400],
+    ]);
+    return { red, after: Number(out[0]), repeat: false };
+  });
+
+  if (result.repeat) return reply(res, req, result.red, result.after);
+  // E-Mail darf die Bestellung nie scheitern lassen
+  let mailed = false;
+  try { mailed = await mailRedeemed(red, `${baseUrl(req)}/status?id=${id}`); } catch (e) { console.error('mail', e); }
+  reply(res, req, red, result.after, mailed);
 });
